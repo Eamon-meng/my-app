@@ -22,16 +22,13 @@ export async function middleware(request: NextRequest) {
       return NextResponse.next()
     }
     // 其他路径都视为受保护路径，重定向到登录页
-    console.log(request.nextUrl.pathname, 22222222222222222);
     return NextResponse.redirect(new URL('/login', request.url))
   }
 
   // 给没有页面的路径添加跳转页面
   if (request.nextUrl.pathname === '/') {
-    console.log(request.nextUrl.pathname, 333333333333333333);
     return NextResponse.redirect(new URL('/dashboard', request.url))
   }
 
-  console.log(request.nextUrl.pathname, 44444444444444444444);
   return NextResponse.next()
 }

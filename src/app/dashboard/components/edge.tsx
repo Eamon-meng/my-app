@@ -48,7 +48,6 @@ export default function Edge() {
       if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`)
       
       const result = await response.json()
-      console.log('Edge节点返回结果:', result)
 
       type ResultEdge = {
         id: number

@@ -31,7 +31,6 @@ export default function Gatewayinfo() {
       }
       
       const result = await response.json()
-      console.log('网关信息API返回数据:', result)
       
       setData(result)
     } catch (error) {

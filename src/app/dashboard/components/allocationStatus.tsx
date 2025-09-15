@@ -73,13 +73,11 @@ export default function AllocationStatus({ detailed = false }: { detailed?: bool
       setLoading(true)
       
       const timeCondition = getTimeCondition()
-      console.log('查询时间条件:', timeCondition)
       const response = await fetch(`/api/stats?type=allocation_status&time=${encodeURIComponent(timeCondition)}`)
       
       if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`)
       
       const result = await response.json()
-      console.log(result, 'AllocationStatus的查询结果')
       
       // 数据验证
       const validatedData = (result as ApiAllocationStatus[]).map((item) => ({

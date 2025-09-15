@@ -53,8 +53,6 @@ export default function GatewayConfig() {
         throw new Error(result.error || '查询失败')
       }
       
-      console.log('API返回数据:', result)
-      
       // 检查返回的数据是否有效
       if (!result || result.length === 0) {
         setError(`未找到MAC地址为 ${mac} 的网关配置信息`)

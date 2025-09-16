@@ -4,23 +4,22 @@ import { compare } from 'bcryptjs'
 import { z } from 'zod'
 
 const loginSchema = z.object({
-    phone: z.string()
-        .min(11, '手机号必须是11位')
-        .max(11, '手机号必须是11位')
-        .regex(/^1[3-9]\d{9}$/, '请输入有效的手机号'),
+    account: z.string().min(3, '账号至少需要3个字符'),
     password: z.string().min(6, '密码至少需要6个字符'),
 })
 
 export async function POST(request: Request) {
     try {
         const body = await request.json()
-        const { phone, password } = loginSchema.parse(body)
+        const { account, password } = loginSchema.parse(body)
 
 
-        // 查找用户 - 使用正确的查询方式
-        const user = await prisma.user.findUnique({
+        const user = await prisma.user.findFirst({
             where: {
-                phone: phone.trim() // 去除空格
+                OR: [
+                    { account: account.trim() },
+                    { password: account.trim() }
+                ]
             },
         })
 
@@ -57,7 +56,7 @@ export async function POST(request: Request) {
             success: true,
             user: {
                 id: user.id,
-                phone: user.phone,
+                account: user.account,
                 name: user.name
             }
         })

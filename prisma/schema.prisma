@@ -124,10 +124,9 @@ model Account {
 
 model User {
   id            Int       @id @default(autoincrement())
-  phone         String    @unique
+  account         String    @unique
   password      String
   name          String?
-  verifiedPhone Boolean   @default(false)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   sessions      Session[]

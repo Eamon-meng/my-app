@@ -8,16 +8,13 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
-import { Lock, Phone } from 'lucide-react'
+import { Lock, User } from 'lucide-react'
 import { useAuthStore } from '@/store/auth'
 import { toast, Toaster } from 'sonner'
 
 const formSchema = z.object({
-  phone: z.string()
-    .min(11, '手机号必须是11位')
-    .max(11, '手机号必须是11位')
-    .regex(/^1[3-9]\d{9}$/, '请输入有效的手机号'),
-  password: z.string().min(6, '密码至少需要6个字符'),
+    account: z.string().min(3, '账号至少需要3个字符'),
+    password: z.string().min(6, '密码至少需要6个字符'),
 })
 
 export default function LoginPage() {
@@ -27,7 +24,7 @@ export default function LoginPage() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      phone: '',
+      account: '',
       password: '',
     },
   })
@@ -78,18 +75,17 @@ export default function LoginPage() {
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
                 <FormField
                   control={form.control}
-                  name="phone"
+                  name="account"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>手机号</FormLabel>
+                      <FormLabel>账号</FormLabel>
                       <FormControl>
                         <div className="relative">
-                          <Phone className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                          <User className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
                           <Input 
-                            placeholder="请输入手机号" 
+                            placeholder="请输入您的账号" 
                             className="pl-8" 
                             {...field}
-                            maxLength={11}
                           />
                         </div>
                       </FormControl>

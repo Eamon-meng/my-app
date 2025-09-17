@@ -148,12 +148,12 @@ model Session {
 
 model VerificationCode {
   id        Int      @id @default(autoincrement())
-  phone     String
+  account     String
   code      String
   type      String
   expiresAt DateTime
   createdAt DateTime @default(now())
 
-  @@index([phone, type])
+  @@index([account, type])
   @@map("verification_codes")
 }

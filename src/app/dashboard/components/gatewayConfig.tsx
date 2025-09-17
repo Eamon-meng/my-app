@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 
 interface GatewayConfig {
@@ -13,7 +13,7 @@ interface GatewayConfig {
   isonline: number   
 }
 
-export default function GatewayConfig() {
+function GatewayConfigContent() {
   const [data, setData] = useState<GatewayConfig[]>([]) 
   const [loading, setLoading] = useState(false) 
   const [macAddress, setMacAddress] = useState('')
@@ -278,5 +278,20 @@ export default function GatewayConfig() {
         </div>
       )}
     </div>
+  )
+}
+
+export default function GatewayConfig() {
+  return (
+    <Suspense fallback={
+      <div className="bg-white shadow rounded-lg p-6">
+        <div className="text-center py-12">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto"></div>
+          <p className="mt-4 text-gray-600">加载搜索参数...</p>
+        </div>
+      </div>
+    }>
+      <GatewayConfigContent />
+    </Suspense>
   )
 }

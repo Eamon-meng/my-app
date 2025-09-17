@@ -1,3 +1,8 @@
 node_modules
-.env
+src/generated/
 .next
+.env
+deploy.sh
+.volumes
+.vscode
+.git

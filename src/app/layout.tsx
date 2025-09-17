@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { Toaster } from "sonner";
-import { SessionProvider } from "next-auth/react";
+import Providers from "./providers";
 
 export const metadata: Metadata = {
   title: "Create Next App",
@@ -15,13 +14,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="zh-Hans">
-      <body
-        className={`antialiased`}
-      >
-        <SessionProvider>
-          {children}
-          <Toaster richColors />
-        </SessionProvider>
+      <body className={`antialiased`}>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

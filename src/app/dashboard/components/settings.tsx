@@ -9,14 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { User, Lock, Search, Trash2, Plus, X } from 'lucide-react'
 import { toast, Toaster } from 'sonner'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, } from "@/components/ui/table"
 
 // 用户类型定义
 interface UserData {
@@ -152,7 +145,7 @@ const handleDeleteUser = async (userId: number) => {
   )
 
   return (
-    <div className="min-h-screen bg-white p-4 md:p-8">
+    <div className="bg-white p-4 md:p-8">
       <div className="max-w-6xl mx-auto">
         <div className="flex justify-between items-center mb-6">
           <h1 className="text-3xl font-bold">用户管理</h1>
@@ -271,23 +264,24 @@ const handleDeleteUser = async (userId: number) => {
           </Card>
         )}
 
-        <Card>
-          <CardHeader>
-            <CardTitle>用户列表</CardTitle>
-            <CardDescription>
-              管理系统中的所有用户账户
-            </CardDescription>
-            <div className="relative mt-4 max-w-sm">
-              <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input 
-                placeholder="搜索用户..." 
-                className="pl-8" 
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </div>
-          </CardHeader>
-          <CardContent>
+        {/* 用户列表直接显示在页面上 */}
+        <div className="space-y-4">
+          <div>
+            <h2 className="text-2xl font-semibold">用户列表</h2>
+            <p className="text-muted-foreground">管理系统中的所有用户账户</p>
+          </div>
+          
+          <div className="relative max-w-sm mt-4">
+            <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Input 
+              placeholder="搜索用户..." 
+              className="pl-8" 
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+          
+          <div className="border rounded-lg">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -299,7 +293,7 @@ const handleDeleteUser = async (userId: number) => {
               <TableBody>
                 {filteredUsers.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={4} className="text-center py-4">
+                    <TableCell colSpan={3} className="text-center py-4">
                       暂无用户数据
                     </TableCell>
                   </TableRow>
@@ -309,14 +303,13 @@ const handleDeleteUser = async (userId: number) => {
                       <TableCell className="font-medium">{user.account}</TableCell>
                       <TableCell>{new Date(user.createdAt).toLocaleDateString()}</TableCell>
                       <TableCell className="text-right">
-                        <div className="flex justify-end gap-2">
+                        <div className="flex justify-end">
                           <Button
                             variant="outline"
                             size="sm"
+                            className="h-5 border-0 hover:bg-transparent"
                             onClick={() => handleDeleteUser(Number(user.id))}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
+                          ><Trash2 className="h-4 w-4" /></Button>
                         </div>
                       </TableCell>
                     </TableRow>
@@ -324,8 +317,8 @@ const handleDeleteUser = async (userId: number) => {
                 )}
               </TableBody>
             </Table>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </div>
       <Toaster richColors />
     </div>

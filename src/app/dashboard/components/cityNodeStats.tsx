@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '@/components/ui/table'
 
 interface CityNode {
   city: string
@@ -32,7 +33,7 @@ export default function CityNodeStats() {
 
   if (loading) {
     return (
-      <div className="bg-white rounded-lg p-6">
+      <div className="bg-white rounded-lg p-6 overflow-hidden">
         <h2 className="text-lg font-semibold mb-4">城市节点数量分布</h2>
         <div className="text-gray-600">加载中...</div>
       </div>
@@ -40,7 +41,7 @@ export default function CityNodeStats() {
   }
 
   return (
-    <div className="bg-white rounded-lg p-6">
+    <div className="flex flex-col bg-white rounded-lg p-6 overflow-hidden">
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-lg font-semibold">城市节点数量分布</h2>
         <span className="text-sm text-gray-500">
@@ -48,35 +49,37 @@ export default function CityNodeStats() {
         </span>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full">
-          <thead>
-            <tr className="border-b border-gray-200">
-              <th className="px-4 py-2 text-left text-sm font-medium text-gray-600">城市</th>
-              <th className="px-4 py-2 text-left text-sm font-medium text-gray-600">节点数量</th>
-              <th className="px-4 py-2 text-left text-sm font-medium text-gray-600">Hash</th>
-              <th className="px-4 py-2 text-left text-sm font-medium text-gray-600">标签</th>
-              <th className="px-4 py-2 text-left text-sm font-medium text-gray-600">轮换顺位</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.map((item, index) => (
-              <tr key={index} className="border-b border-gray-100 hover:bg-gray-50">
-                <td className="px-4 py-3 text-sm font-medium">{item.city}</td>
-                <td className="px-4 py-3 text-sm">
-                  <span className="font-semibold text-gray-700">{item.count}</span>
-                </td>
-                <td className="px-4 py-3 text-sm text-gray-500 font-mono">{item.hash}</td>
-                <td className="px-4 py-3 text-sm">
-                  <span className="bg-gray-100 px-2 py-1 rounded text-gray-700">
-                    {item.label}
-                  </span>
-                </td>
-                <td className="px-4 py-3 text-sm font-semibold">{item.offset}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="flex overflow-hidden ">
+        <div className='flex w-full'>
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-gray-50">
+                <TableHead className="px-4 py-2 text-left font-medium text-gray-600">城市</TableHead>
+                <TableHead className="px-4 py-2 text-left font-medium text-gray-600">节点数量</TableHead>
+                <TableHead className="px-4 py-2 text-left font-medium text-gray-600">Hash</TableHead>
+                <TableHead className="px-4 py-2 text-left font-medium text-gray-600">标签</TableHead>
+                <TableHead className="px-4 py-2 text-left font-medium text-gray-600">轮换顺位</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {data.map((item, index) => (
+                <TableRow 
+                  key={index} 
+                  className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}
+                >
+                  <TableCell className="px-4 py-2">{item.city}</TableCell>
+                  <TableCell className="px-4 py-2">{item.count}</TableCell>
+                  <TableCell className="px-4 py-2">{item.hash}</TableCell>
+                  <TableCell className="px-4 py-2">
+                    <span className="bg-gray-100 px-2 py-1 rounded text-gray-700">
+                    {item.label}</span>
+                    </TableCell>
+                  <TableCell className="px-4 py-2">{item.offset}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+        </Table>
+        </div>
       </div>
     </div>
   )

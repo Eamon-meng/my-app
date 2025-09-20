@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
+import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '@/components/ui/table'
 
 interface GatewayConfig {
   id: number
@@ -28,25 +29,24 @@ function GatewayConfigContent() {
       setMacAddress(urlMac) 
       fetchData(urlMac)
     } else {
-      // 如果没有mac参数，显示空状态或默认查询
-      setData([])
-      setSuccess('请输入MAC地址查询网关配置信息')
+      // 如果没有mac参数，显示所有网关配置
+      setMacAddress('')
+      fetchData('')
     }
   }, [searchParams])
 
   const fetchData = async (mac: string) => {
-    if (!mac.trim()) {
-      setError('请输入MAC地址')
-      setSuccess('')
-      setData([])
-      return
-    }
-    
     setLoading(true)
     setError('')
     setSuccess('')
+    
     try {
-      const response = await fetch(`/api/stats?type=gateway_config&mac=${encodeURIComponent(mac)}`)
+      // 构建API URL - 如果有MAC地址则添加参数，否则获取全部
+      const apiUrl = mac.trim() 
+        ? `/api/stats?type=gateway_config&mac=${encodeURIComponent(mac)}`
+        : `/api/stats?type=gateway_config`
+      
+      const response = await fetch(apiUrl)
       const result = await response.json()
       
       if (!response.ok) {
@@ -55,7 +55,11 @@ function GatewayConfigContent() {
       
       // 检查返回的数据是否有效
       if (!result || result.length === 0) {
-        setError(`未找到MAC地址为 ${mac} 的网关配置信息`)
+        if (mac.trim()) {
+          setError(`未找到MAC地址为 ${mac} 的网关配置信息`)
+        } else {
+          setError('未找到任何网关配置信息')
+        }
         setData([])
         return
       }
@@ -79,7 +83,6 @@ function GatewayConfigContent() {
       }))
       
       setData(validatedData)
-      setSuccess(`成功查询到 ${validatedData.length} 条网关配置信息`)
     } catch (error) {
       console.error('Failed to fetch gateway config:', error)
       setError(error instanceof Error ? error.message : '获取网关配置失败')
@@ -91,19 +94,17 @@ function GatewayConfigContent() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (macAddress.trim()) {
-      fetchData(macAddress)
-    }
+    fetchData(macAddress)
   }
 
   const getStatusBadge = (value: number, trueText: string = '是', falseText: string = '否') => {
     return (
       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-        value === 1 
+        value === 0 
           ? 'bg-green-100 text-green-800' 
           : 'bg-red-100 text-red-800'
       }`}>
-        {value === 1 ? trueText : falseText}
+        {value === 0 ? trueText : falseText}
       </span>
     )
   }
@@ -120,7 +121,7 @@ function GatewayConfigContent() {
   }
 
   return (
-    <div className="bg-white shadow rounded-lg p-6">
+    <div className="flex flex-col bg-white shadow rounded-lg p-6 overflow-hidden">
       <div className="flex justify-between items-start mb-6">
         <div>
           <h2 className="text-xl font-semibold text-gray-800">网关配置状态</h2>
@@ -138,7 +139,7 @@ function GatewayConfigContent() {
             type="text"
             value={macAddress}
             onChange={(e) => setMacAddress(e.target.value)}
-            placeholder="请输入MAC地址"
+            placeholder="输入MAC地址查询"
             className="px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           />
           <button
@@ -178,104 +179,81 @@ function GatewayConfigContent() {
           <p className="text-gray-600">正在查询网关配置信息...</p>
         </div>
       ) : data.length > 0 ? (
-        <>
-          {/* 统计卡片 */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-            <div className="bg-blue-50 p-4 rounded-lg border border-blue-100">
-              <div className="text-2xl font-bold text-blue-600">{data.length}</div>
-              <div className="text-sm text-blue-800">网关数量</div>
-            </div>
-            <div className="bg-green-50 p-4 rounded-lg border border-green-100">
-              <div className="text-2xl font-bold text-green-600">
-                {data.filter(item => item.isonline === 1).length}
-              </div>
-              <div className="text-sm text-green-800">在线网关</div>
-            </div>
-            <div className="bg-orange-50 p-4 rounded-lg border border-orange-100">
-              <div className="text-2xl font-bold text-orange-600">
-                {data.filter(item => item.ischange === 1).length}
-              </div>
-              <div className="text-sm text-orange-800">已更新配置</div>
-            </div>
-            <div className="bg-purple-50 p-4 rounded-lg border border-purple-100">
-              <div className="text-2xl font-bold text-purple-600">
-                {new Set(data.map(item => item.city)).size}
-              </div>
-              <div className="text-sm text-purple-800">覆盖城市</div>
-            </div>
-          </div>
-
+        <>  
           {/* 详细表格 */}
-          <div className="overflow-hidden rounded-lg shadow-sm border border-gray-200">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50"> 
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">MAC地址</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">城市</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">内部账号</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">IP地址</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">内网入口</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">配置更新</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">在线状态</th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+        <div className='flex gap-6 overflow-hidden'>
+          <div className="flex-3 w-full flex">
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-gray-50 TableRow ">
+                  <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">MAC地址</TableHead>
+                  <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">城市</TableHead>
+                  <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">内部账号</TableHead>
+                  <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">IP地址</TableHead>
+                  <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">内网入口</TableHead>
+                  <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">配置更新</TableHead>
+                  <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">在线状态</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {data.map((item, index) => (
-                  <tr key={index} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="font-mono text-sm text-blue-600 font-medium">
-                        {item.edge}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className="px-2 py-1 bg-gray-100 text-gray-700 rounded-full text-xs">
-                        {item.city}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {item.user}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="font-mono text-sm text-green-600">
-                        {item.public}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="font-mono text-sm text-purple-600">
-                        {item.inner_ip}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      {getStatusBadge(item.ischange, '已更新', '未更新')}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      {getOnlineStatus(item.isonline)}
-                    </td>
-                  </tr>
+                  <TableRow 
+                    key={index} 
+                    className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50 '}
+                  >
+                    <TableCell className="hover:bg-gray-50 transition-colors">
+                      <div className="font-mono text-sm text-blue-600 font-medium">{item.edge}</div>
+                    </TableCell>
+                    <TableCell className="px-6 whitespace-nowrap">
+                        <span className="px-2 py-1 bg-gray-100 text-gray-700 rounded-full text-xs">
+                          {item.city}
+                        </span></TableCell>
+                    <TableCell className="px-6 whitespace-nowrap text-sm text-gray-900">{item.user}</TableCell>
+                    <TableCell className="px-6 whitespace-nowrap">
+                      <div className="font-mono text-sm text-green-600">{item.public}</div>
+                    </TableCell>
+                    <TableCell className="px-6 whitespace-nowrap">
+                      <div className="font-mono text-sm text-purple-600">{item.inner_ip}</div>
+                    </TableCell>
+                    <TableCell className="px-6 whitespace-nowrap">
+                      <div className="font-mono text-sm text-green-600">{getStatusBadge(item.ischange, '正常', '需更新')}</div>
+                    </TableCell>
+                    <TableCell className="px-6 whitespace-nowrap">
+                      <div className="font-mono text-sm text-purple-600">{getOnlineStatus(item.isonline)}</div>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
-
-          {/* 分页信息 */}
-          <div className="mt-4 flex justify-between items-center text-sm text-gray-600">
-            <span>显示 1 到 {data.length} 条，共 {data.length} 条记录</span>
-            <button
-              onClick={() => fetchData(macAddress)}
-              className="px-3 py-1 bg-gray-100 hover:bg-gray-200 rounded-md transition-colors"
-            >
-              刷新数据
-            </button>
+          <div className="flex flex-1 flex-col gap-4 mb-6">
+            <div className="bg-blue-50 p-4 rounded-lg border border-blue-100">
+                <div className="text-2xl font-bold text-blue-600">{data.length}</div>
+                <div className="text-sm text-blue-800">网关数量</div>
+              </div>
+              <div className="bg-green-50 p-4 rounded-lg border border-green-100">
+                <div className="text-2xl font-bold text-green-600">
+                  {data.filter(item => item.isonline === 1).length}
+                </div>
+                <div className="text-sm text-green-800">在线网关</div>
+              </div>
+              <div className="bg-orange-50 p-4 rounded-lg border border-orange-100">
+                <div className="text-2xl font-bold text-orange-600">
+                  {data.filter(item => item.ischange === 1).length}
+                </div>
+                <div className="text-sm text-orange-800">已更新配置</div>
+              </div>
+              <div className="bg-purple-50 p-4 rounded-lg border border-purple-100">
+                <div className="text-2xl font-bold text-purple-600">
+                  {new Set(data.map(item => item.city)).size}
+                </div>
+                <div className="text-sm text-purple-800">覆盖城市</div>
+              </div>
           </div>
+        </div>
         </>
       ) : (
-        <div className="text-center py-12">
-          <div className="text-gray-400 text-4xl mb-4">🔍</div>
-          <p className="text-gray-600">暂无数据，请输入MAC地址查询网关配置信息</p>
-          <p className="text-sm text-gray-500 mt-2">
-            您可以通过上方的搜索框查询特定MAC地址的网关配置
-          </p>
-        </div>
+        <></>
       )}
     </div>
   )

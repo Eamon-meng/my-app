@@ -153,9 +153,10 @@ async function getAllocationStatus() {
 
 // 获取节点信息
 async function getEdgeNodes(request: NextRequest) {
+
     try {
         const { searchParams } = new URL(request.url)
-        const threshold = searchParams.get('threshold') || '20'
+        const threshold = searchParams.get('threshold') || '0'
         const limit = searchParams.get('limit') || '100'
 
         // 使用参数化查询防止SQL注入

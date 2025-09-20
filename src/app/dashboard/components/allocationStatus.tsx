@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback  } from 'react'
 import { formatNumber, validateNumber } from '@/lib/formatters'
 import LoadingCard from '@/components/ui/loadingCard'
 import ErrorCard from '@/components/ui/errorCard'
+import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '@/components/ui/table'
 
 interface AllocationStatus {
   city: string
@@ -66,8 +67,13 @@ export default function AllocationStatus({ detailed = false }: { detailed?: bool
     return filterDate.toISOString().slice(0, 19).replace('T', ' ')
   }, [timeFilter, customTime])
 
+  // 计算超额量
+  const calculateOverage = (assigned: number, count: number) => {
+    const overage = assigned - count;
+    return Math.max(0, overage); 
+  }
 
-    const fetchData = useCallback(async () => {
+  const fetchData = useCallback(async () => {
     try {
       setError(null)
       setLoading(true)
@@ -86,7 +92,9 @@ export default function AllocationStatus({ detailed = false }: { detailed?: bool
         assigned: validateNumber(item.assigned),
       }))
       
-      setData(validatedData)
+      const sortedData = validatedData.sort((a, b) => b.count - a.count)
+      
+      setData(sortedData)
     } catch (error) {
       console.error('Failed to fetch allocation status:', error)
       setError(error instanceof Error ? error.message : 'Unknown error')
@@ -102,10 +110,10 @@ export default function AllocationStatus({ detailed = false }: { detailed?: bool
   if (loading) return <LoadingCard title="节点分配状态" />
   if (error) return <ErrorCard title="节点分配状态" error={error} onRetry={fetchData} />
 
-  const problematicCities = data.filter(item => item.count < item.count)
+  const problematicCities = data.filter(item => item.assigned > item.count)
 
   return (
-    <div className="bg-white shadow rounded-lg p-6">
+    <div className="flex flex-col bg-white shadow rounded-lg p-6 overflow-hidden ">
       <h2 className="text-lg font-semibold mb-4">节点分配状态</h2>
       
       {/* 时间筛选器 */}
@@ -140,45 +148,54 @@ export default function AllocationStatus({ detailed = false }: { detailed?: bool
           onClick={fetchData}
           className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
         >
-          刷新
+          查询
         </button>
       </div>
-      
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-        <div className="bg-blue-50 p-4 rounded-lg">
-          <div className="text-2xl font-bold text-blue-600">{formatNumber(data.length)}</div>
-          <div className="text-sm text-blue-800">监控城市数量</div>
-        </div>
-        <div className="bg-orange-50 p-4 rounded-lg">
-          <div className="text-2xl font-bold text-orange-600">{formatNumber(problematicCities.length)}</div>
-          <div className="text-sm text-orange-800">需关注城市</div>
-        </div>
-      </div>
-
-      {detailed && (
-        <div className="overflow-x-auto">
-          <table className="min-w-full table-auto">
-            <thead>
-              <tr className="bg-gray-50">
-                <th className="px-4 py-2 text-left">城市</th>
-                <th className="px-4 py-2 text-left">可用IP量</th>
-                <th className="px-4 py-2 text-left">分配IP量</th>
-              </tr>
-            </thead>
-            <tbody>
+      <div className='flex gap-6 overflow-hidden'>
+        <div className="flex flex-3 w-full">
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-gray-50">
+                <TableHead className="px-4 py-2 text-left">城市</TableHead>
+                <TableHead className="px-4 py-2 text-left">可用IP量</TableHead>
+                <TableHead className="px-4 py-2 text-left">分配IP量</TableHead>
+                <TableHead className="px-4 py-2 text-left">超额量</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {data.map((item, index) => {
+                const overage = calculateOverage(item.assigned, item.count)
                 return (
-                  <tr key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-                    <td className="px-4 py-2">{item.city}</td>
-                    <td className="px-4 py-2">{formatNumber(item.count)}</td>
-                    <td className="px-4 py-2">{formatNumber(item.assigned)}</td>
-                  </tr>
+                  <TableRow 
+                    key={index} 
+                    className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}
+                  >
+                    <TableCell className="px-4 py-2">{item.city}</TableCell>
+                    <TableCell className="px-4 py-2">{formatNumber(item.count)}</TableCell>
+                    <TableCell className="px-4 py-2">{formatNumber(item.assigned)}</TableCell>
+                    <TableCell className="px-4 py-2">
+                      <span className={overage > 0 ? 'text-red-600 font-medium' : ''}>
+                        {formatNumber(overage)}
+                      </span>
+                    </TableCell>
+                  </TableRow>
                 )
               })}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
-      )}
+
+        <div className="flex flex-1 flex-col gap-4 mb-6">
+          <div className="bg-blue-50 p-4 rounded-lg">
+            <div className="text-2xl font-bold text-blue-600">{formatNumber(data.length)}</div>
+            <div className="text-sm text-blue-800">监控城市数量</div>
+          </div>
+          <div className="bg-red-50 p-4 rounded-lg">
+            <div className="text-2xl font-bold text-red-600">{formatNumber(problematicCities.length)}</div>
+            <div className="text-sm text-red-800">需关注城市</div>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }

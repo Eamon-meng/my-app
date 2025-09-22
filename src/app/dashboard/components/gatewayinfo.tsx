@@ -42,7 +42,7 @@ export default function Gatewayinfo() {
   const form = useForm<FilterSchema>({
     resolver: zodResolver(filterSchema),
     defaultValues: {
-      status: 'all',
+      status: '1',
     },
   })
   
@@ -53,21 +53,21 @@ export default function Gatewayinfo() {
     fetchData()
   }, [])
 
-  useEffect(() => {
-    if (!data.length) return
-    
-    if (statusFilter === 'all') {
+useEffect(() => {
+  if (!data.length) return
+  
+  if (statusFilter === 'all') {
+    setFilteredData(data)
+  } else {
+    const enableValue = parseInt(statusFilter)
+    // 添加 NaN 检查
+    if (isNaN(enableValue)) {
       setFilteredData(data)
     } else {
-      const filterValue = statusFilter || 'all'
-      if (filterValue === 'all') {
-        setFilteredData(data)
-      } else {
-        const enableValue = parseInt(filterValue)
-        setFilteredData(data.filter(item => item.enable === enableValue))
-      }
+      setFilteredData(data.filter(item => item.enable === enableValue))
     }
-  }, [data, statusFilter])
+  }
+}, [data, statusFilter])
 
   const fetchData = async () => {
     try {
@@ -136,7 +136,7 @@ export default function Gatewayinfo() {
                     <Select 
                       value={field.value} 
                       onValueChange={field.onChange}
-                      defaultValue="all"
+                      defaultValue="1"
                     >
                       <SelectTrigger className="h-9 w-36">
                         <SelectValue placeholder="选择状态" />

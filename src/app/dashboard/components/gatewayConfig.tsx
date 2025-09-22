@@ -98,24 +98,21 @@ function GatewayConfigContent() {
   }
 
   const getStatusBadge = (value: number, trueText: string = '是', falseText: string = '否') => {
+    // 0是正常1是更新，正常（绿）+ 更新（红）
     return (
       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-        value === 0 
-          ? 'bg-green-100 text-green-800' 
-          : 'bg-red-100 text-red-800'
-      }`}>
+        value === 0 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
         {value === 0 ? trueText : falseText}
       </span>
     )
   }
 
   const getOnlineStatus = (isonline: number) => {
+    // 0是空闲1是在用，在用（红）+ 空闲（绿）
     return (
       <div className="flex items-center">
-        <div className={`w-2 h-2 rounded-full mr-2 ${
-          isonline === 1 ? 'bg-green-500' : 'bg-red-500'
-        }`} />
-        {getStatusBadge(isonline, '在线', '离线')}
+        <div className={`${isonline === 0 ? 'bg-green-500' : 'bg-red-500'}`} />
+        {getStatusBadge(isonline, '空闲', '在用')}
       </div>
     )
   }
@@ -189,7 +186,7 @@ function GatewayConfigContent() {
                   <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">IP地址</TableHead>
                   <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">内网入口</TableHead>
                   <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">配置更新</TableHead>
-                  <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">在线状态</TableHead>
+                  <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">在用状态</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -213,7 +210,7 @@ function GatewayConfigContent() {
                       <div className="font-mono text-sm text-purple-600">{item.inner_ip}</div>
                     </TableCell>
                     <TableCell className="px-6 whitespace-nowrap">
-                      <div className="font-mono text-sm text-green-600">{getStatusBadge(item.ischange, '正常', '需更新')}</div>
+                      <div className="font-mono text-sm text-green-600">{getStatusBadge(item.ischange, '正常', '更新')}</div>
                     </TableCell>
                     <TableCell className="px-6 whitespace-nowrap">
                       <div className="font-mono text-sm text-purple-600">{getOnlineStatus(item.isonline)}</div>

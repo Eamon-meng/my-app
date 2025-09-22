@@ -91,11 +91,23 @@ async function getCityConfigCount() {
 async function getCityNodeCount() {
     try {
         const result = await prisma.$queryRaw`
-            SELECT c.city, c.hash, c.label, COUNT(e.id) as count, c.offset
-            FROM cityhash c
-            LEFT JOIN edge e ON c.id = e.city_id
-            GROUP BY c.hash, c.city, c.label, c.offset
-            ORDER BY count DESC
+                select c.city, c.hash, c.label, e.count, c.\`offset\`
+                from
+                    cityhash c
+                    left join (
+                        select  city_id, count(*) as count
+                        from
+                            edge
+                        where
+                            edge.active is true
+                        group by 
+                            city_id
+                    ) e
+                    on c.id = e.city_id
+                group by
+                    c.hash
+                order by
+                    count desc
         `
         return NextResponse.json(safeSerialize(result))
     } catch (error) {
@@ -158,21 +170,34 @@ async function getAllocationStatus(request: NextRequest) {
 
 // 获取节点信息
 async function getEdgeNodes(request: NextRequest) {
-
     try {
         const { searchParams } = new URL(request.url)
-        const threshold = searchParams.get('threshold') || '0'
-        const limit = searchParams.get('limit') || '100'
+        const offset = parseInt(searchParams.get('offset') || '0')
+        const limit = parseInt(searchParams.get('limit') || '100')
+        // 获取总数 - 使用类型断言
+        const totalCountResult = await prisma.$queryRaw<[{ total: bigint }]>`
+            SELECT COUNT(*) as total
+            FROM edge
+            WHERE active = true
+    `
+        const totalCount = Number(totalCountResult[0]?.total || 0)
 
-        // 使用参数化查询防止SQL注入
+        // 获取分页数据
         const result = await prisma.$queryRaw`
             SELECT edge.id, edge.macaddr, city, public, isp, single, sole, arch, online
             FROM edge
             LEFT JOIN cityhash ON cityhash.id = edge.city_id
-            WHERE edge.id > ${threshold} AND active = true
-            LIMIT ${limit}
-        `
-        return NextResponse.json(safeSerialize(result))
+            WHERE edge.active = true
+            ORDER BY edge.id
+            LIMIT ${limit} OFFSET ${offset}
+    `
+        return NextResponse.json({
+            data: safeSerialize(result),
+            totalCount: totalCount,
+            currentPage: Math.floor(offset / limit) + 1,
+            totalPages: Math.ceil(totalCount / limit)
+        })
+
     } catch (error) {
         console.error('Edge nodes query error:', error)
         return NextResponse.json({ error: '查询边缘节点失败' }, { status: 500 })

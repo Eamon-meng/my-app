@@ -127,7 +127,7 @@ export default function AllocationStatus({ detailed = false }: { detailed?: bool
       </div>
       
       <div className='flex gap-6 overflow-hidden'>
-        <div className="flex flex-3 w-full">
+        <div className="flex  w-full">
           <Table>
             <TableHeader>
               <TableRow className="bg-gray-50">
@@ -158,17 +158,6 @@ export default function AllocationStatus({ detailed = false }: { detailed?: bool
               })}
             </TableBody>
           </Table>
-        </div>
-
-        <div className="flex flex-1 flex-col gap-4 mb-6">
-          <div className="bg-blue-50 p-4 rounded-lg">
-            <div className="text-2xl font-bold text-blue-600">{formatNumber(data.length)}</div>
-            <div className="text-sm text-blue-800">监控城市数量</div>
-          </div>
-          <div className="bg-red-50 p-4 rounded-lg">
-            <div className="text-2xl font-bold text-red-600">{formatNumber(problematicCities.length)}</div>
-            <div className="text-sm text-red-800">需关注城市</div>
-          </div>
         </div>
       </div>
     </div>

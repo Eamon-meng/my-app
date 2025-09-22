@@ -213,12 +213,6 @@ useEffect(() => {
             </div>
             <div className="text-sm text-red-800">禁用网关</div>
           </div>
-          <div className="bg-purple-50 p-4 rounded-lg">
-            <div className="text-2xl font-bold text-purple-600">
-              {new Set(data.map(item => item.setid)).size}
-            </div>
-            <div className="text-sm text-purple-800">配置版本数</div>
-          </div>
         </div>
       </div>
     </div>

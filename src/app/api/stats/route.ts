@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
             case 'city_node_count':
                 return await getCityNodeCount()
             case 'allocation_status':
-                return await getAllocationStatus()
+                return await getAllocationStatus(request)
             case 'edge_nodes':
                 return await getEdgeNodes(request)
             default:
@@ -105,42 +105,47 @@ async function getCityNodeCount() {
 }
 
 // 城市分配状态
-async function getAllocationStatus() {
+async function getAllocationStatus(request: NextRequest) {
     try {
+        const { searchParams } = new URL(request.url)
+        const hours = searchParams.get('hours') || '24'
+        const hoursNum = parseInt(hours) || 24
+
         // 使用参数化查询防止SQL注入
         const result = await prisma.$queryRaw`
-           SELECT 
+            SELECT 
                 city, 
                 c1.count AS count, 
                 c2.assigned AS assigned
             FROM
                 cityhash
                 LEFT JOIN (
-                    SELECT 
-                        city_id, 
-                        COUNT(*) AS count
-                    FROM
-                        edge
-                    WHERE
-                        active = 1
-                    GROUP BY
-                        city_id
+                SELECT 
+                    city_id, 
+                    COUNT(*) AS count
+                FROM
+                    edge
+                WHERE
+                    active = 1
+                GROUP BY
+                    city_id
                 ) c1 ON c1.city_id = cityhash.id
                 LEFT JOIN (
-                    SELECT 
-                        city AS city_id, 
-                        COUNT(*) AS assigned
-                    FROM
-                        \`change\`
-                    WHERE
-                        time > NOW() - INTERVAL 1 DAY
-                    GROUP BY
-                        city
+                SELECT 
+                    city AS city_id, 
+                    COUNT(*) AS assigned
+                FROM
+                    \`change\`
+                WHERE
+                    time > NOW() - INTERVAL ${hoursNum} HOUR
+                GROUP BY
+                    city
                 ) c2 ON c2.city_id = cityhash.id
             WHERE
                 cityhash.macaddr IS NOT NULL;
-    `
+            `
         return NextResponse.json(safeSerialize(result))
+
     } catch (error) {
         console.error('Allocation status query error:', error)
         const errorMessage = error instanceof Error ? error.message : 'Unknown error'

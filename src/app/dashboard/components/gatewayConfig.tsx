@@ -7,11 +7,11 @@ import { Pagination } from '@/components/ui/pagination'
 interface GatewayConfig {
   city: string
   edge: string
-  user: string  
+  user: string
   public: string
-  inner_ip: string 
-  ischange: number 
-  isonline: number   
+  inner_ip: string
+  ischange: number
+  isonline: number
 }
 
 interface ApiResponse {
@@ -22,12 +22,12 @@ interface ApiResponse {
 }
 
 function GatewayConfigContent() {
-  const [data, setData] = useState<GatewayConfig[]>([]) 
-  const [loading, setLoading] = useState(false) 
+  const [data, setData] = useState<GatewayConfig[]>([])
+  const [loading, setLoading] = useState(false)
   const [macAddress, setMacAddress] = useState('')
   const [error, setError] = useState('')
   const searchParams = useSearchParams()
-  
+
   // 分页状态
   const [currentPage, setCurrentPage] = useState(1)
   const [itemsPerPage, setItemsPerPage] = useState(100)
@@ -43,7 +43,8 @@ function GatewayConfigContent() {
       setMacAddress(urlMac)
       setCurrentPage(1) // 重置到第一页
       fetchData(urlMac, 1, itemsPerPage)
-    } else {
+    }
+    else {
       setMacAddress('')
       setCurrentPage(1) // 重置到第一页
       fetchData('', 1, itemsPerPage)
@@ -53,45 +54,48 @@ function GatewayConfigContent() {
   const fetchData = async (mac: string, page: number = 1, limit: number = itemsPerPage) => {
     setLoading(true)
     setError('')
-    
+
     try {
       // 计算偏移量
       const offset = (page - 1) * limit
-      
+
       // 构建API URL
       let apiUrl = `/api/stats?type=gateway_config&offset=${offset}&limit=${limit}`
       if (mac.trim()) {
         apiUrl += `&mac=${encodeURIComponent(mac)}`
       }
-      
+
       const response = await fetch(apiUrl)
       if (!response.ok) {
         throw new Error(`HTTP错误! 状态: ${response.status}`)
       }
-      
+
       const result: ApiResponse = await response.json()
-      
+
       // 检查返回的数据是否有效
       if (!result.data || result.data.length === 0) {
         if (mac.trim()) {
           setError(`未找到MAC地址为 ${mac} 的网关配置信息`)
-        } else {
+        }
+        else {
           setError('未找到任何网关配置信息')
         }
         setData([])
         setTotalItems(0)
         return
       }
-      
+
       setData(result.data)
-      
+
       setTotalItems(result.totalCount || 0)
-    } catch (error) {
+    }
+    catch (error) {
       console.error('获取网关配置失败:', error)
       setError(error instanceof Error ? error.message : '获取网关配置失败')
       setData([])
       setTotalItems(0)
-    } finally {
+    }
+    finally {
       setLoading(false)
     }
   }
@@ -143,14 +147,14 @@ function GatewayConfigContent() {
           <p className="text-sm text-gray-600 mt-1">查询和管理网关设备的配置信息</p>
         </div>
       </div>
-      
+
       {/* 查询表单 */}
       <form onSubmit={handleSubmit} className="mb-6">
         <div className="flex items-center gap-2">
           <input
             type="text"
             value={macAddress}
-            onChange={(e) => setMacAddress(e.target.value)}
+            onChange={e => setMacAddress(e.target.value)}
             placeholder="输入MAC地址查询"
             className="px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           />
@@ -161,7 +165,7 @@ function GatewayConfigContent() {
             查询
           </button>
         </div>
-        
+
         {error && (
           <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-md">
             <div className="flex items-center text-red-800">
@@ -173,15 +177,15 @@ function GatewayConfigContent() {
           </div>
         )}
       </form>
-      
+
       {loading ? (
         <div className="text-center py-12">
           <div className="text-gray-400 text-4xl mb-4">⏳</div>
           <p className="text-gray-600">正在查询网关配置信息...</p>
         </div>
       ) : data.length > 0 ? (
-        <>  
-          <div className='flex gap-6 overflow-hidden'>
+        <>
+          <div className="flex gap-6 overflow-hidden">
             <div className="flex-3 w-full flex">
               <Table>
                 <TableHeader>
@@ -243,7 +247,7 @@ function GatewayConfigContent() {
               </div>
             </div>
           </div>
-          
+
           {/* 分页组件 - 仅在非MAC查询时显示 */}
           {!isMacQuery && (
             <Pagination
@@ -268,14 +272,14 @@ function GatewayConfigContent() {
 
 export default function GatewayConfig() {
   return (
-    <Suspense fallback={
+    <Suspense fallback={(
       <div className="bg-white shadow rounded-lg p-6">
         <div className="text-center py-12">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto"></div>
           <p className="mt-4 text-gray-600">加载搜索参数...</p>
         </div>
       </div>
-    }>
+    )}>
       <GatewayConfigContent />
     </Suspense>
   )

@@ -21,7 +21,7 @@ export default function Edge() {
   const [data, setData] = useState<Edge[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  
+
   // 分页状态
   const [currentPage, setCurrentPage] = useState(1)
   const [itemsPerPage, setItemsPerPage] = useState(100) // 默认100条
@@ -35,13 +35,13 @@ export default function Edge() {
     try {
       setError(null)
       setLoading(true)
-      
+
       // 计算偏移量
       const offset = (currentPage - 1) * itemsPerPage
-      
+
       const response = await fetch(`/api/stats?type=edge_nodes&offset=${offset}&limit=${itemsPerPage}`)
       if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`)
-      
+
       const result = await response.json()
       type ResultEdge = {
         id: number
@@ -55,7 +55,7 @@ export default function Edge() {
         online: number
       }
 
-      const validatedData = (result.data as ResultEdge[]).map((item) => ({
+      const validatedData = (result.data as ResultEdge[]).map(item => ({
         id: validateNumber(item.id),
         macaddr: item.macaddr || '',
         city: item.city || '',
@@ -64,60 +64,62 @@ export default function Edge() {
         single: item.single,
         sole: item.sole,
         arch: validateNumber(item.arch),
-        online: validateNumber(item.online)
+        online: validateNumber(item.online),
       }))
-      
+
       setData(validatedData)
       setTotalItems(result.totalCount || 0)
-    } catch (error) {
+    }
+    catch (error) {
       console.error('Failed to fetch edge nodes:', error)
       setError(error instanceof Error ? error.message : '获取边缘节点数据失败')
-    } finally {
+    }
+    finally {
       setLoading(false)
     }
   }
 
-// 多IP节点格式化
-const formatMultiIP = (value: number | boolean): string => {
-  if (typeof value === 'number') {
-    switch (value) {
-      case 1: return '是'
-      case 0: return '否'
-      case -1: return '未知'
-      default: return `未知 (${value})`
+  // 多IP节点格式化
+  const formatMultiIP = (value: number | boolean): string => {
+    if (typeof value === 'number') {
+      switch (value) {
+        case 1: return '是'
+        case 0: return '否'
+        case -1: return '未知'
+        default: return `未知 (${value})`
+      }
     }
+    return value ? '是' : '否'
   }
-  return value ? '是' : '否'
-}
 
-// 独享IP节点格式化
-const formatExclusiveIP = (value: number | boolean): string => {
-  if (typeof value === 'number') {
-    return value === 1 ? '是' : '否'
-  }
-  return value ? '是' : '否'
-}
-
-// 多IP节点颜色
-const getMultiIPColor = (value: number | boolean): string => {
-  if (typeof value === 'number') {
-    switch (value) {
-      case 1: return 'bg-red-100 text-red-800'
-      case 0: return 'bg-green-100 text-green-800'
-      case -1: return 'bg-gray-100 text-gray-800'
-      default: return 'bg-gray-100 text-gray-800'
+  // 独享IP节点格式化
+  const formatExclusiveIP = (value: number | boolean): string => {
+    if (typeof value === 'number') {
+      return value === 1 ? '是' : '否'
     }
+    return value ? '是' : '否'
   }
-  return value ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'
-}
 
-// 独享IP节点颜色
-const getExclusiveIPColor = (value: number | boolean): string => {
-  if (typeof value === 'number') {
-    return value === 1 ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
+  // 多IP节点颜色
+  const getMultiIPColor = (value: number | boolean): string => {
+    if (typeof value === 'number') {
+      switch (value) {
+        case 1: return 'bg-red-100 text-red-800'
+        case 0: return 'bg-green-100 text-green-800'
+        case -1: return 'bg-gray-100 text-gray-800'
+        default: return 'bg-gray-100 text-gray-800'
+      }
+    }
+    return value ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'
   }
-  return value ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
-}
+
+  // 独享IP节点颜色
+  const getExclusiveIPColor = (value: number | boolean): string => {
+    if (typeof value === 'number') {
+      return value === 1 ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
+    }
+    return value ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
+  }
 
   const formatArchType = (arch: number): string => {
     switch (arch) {
@@ -186,7 +188,7 @@ const getExclusiveIPColor = (value: number | boolean): string => {
         </div>
       ) : (
         <>
-          <div className='flex gap-6 overflow-hidden'>
+          <div className="flex gap-6 overflow-hidden">
             <div className="flex-3 w-full overflow-y-auto">
               <Table>
                 <TableHeader>
@@ -209,11 +211,15 @@ const getExclusiveIPColor = (value: number | boolean): string => {
                       <TableCell className="px-4 py-3 text-sm font-mono text-green-600">{item.public}</TableCell>
                       <TableCell className="px-4 py-3 text-sm text-gray-700">
                         <span className={`px-2 py-1 rounded-full text-xs ${
-                          item.isp === '移动' ? 'bg-blue-100 text-blue-800' :
-                          item.isp === '电信' ? 'bg-purple-100 text-purple-800' :
-                          item.isp === '联通' ? 'bg-red-100 text-red-800' :
-                          'bg-gray-100 text-gray-800'
-                        }`}>
+                          item.isp === '移动'
+                            ? 'bg-blue-100 text-blue-800'
+                            : item.isp === '电信'
+                              ? 'bg-purple-100 text-purple-800'
+                              : item.isp === '联通'
+                                ? 'bg-red-100 text-red-800'
+                                : 'bg-gray-100 text-gray-800'
+                        }`}
+                        >
                           {item.isp}
                         </span>
                       </TableCell>
@@ -239,7 +245,7 @@ const getExclusiveIPColor = (value: number | boolean): string => {
               </Table>
             </div>
           </div>
-          
+
           {/* 分页 */}
           <Pagination
             page={currentPage}

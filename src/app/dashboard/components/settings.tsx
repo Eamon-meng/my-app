@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { User, Lock, Search, Trash2, Plus, X } from 'lucide-react'
 import { toast, Toaster } from 'sonner'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, } from "@/components/ui/table"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 
 // 用户类型定义
 interface UserData {
@@ -22,11 +22,10 @@ const formSchema = z.object({
   account: z.string().min(3, '账号至少需要3个字符'),
   password: z.string().min(6, '密码至少需要6个字符'),
   confirmPassword: z.string().min(6, '密码至少需要6个字符'),
-}).refine((data) => data.password === data.confirmPassword, {
-  message: "密码不匹配",
-  path: ["confirmPassword"],
+}).refine(data => data.password === data.confirmPassword, {
+  message: '密码不匹配',
+  path: ['confirmPassword'],
 })
-
 
 export default function Settings() {
   const [loading, setLoading] = useState(false)
@@ -43,7 +42,6 @@ export default function Settings() {
     },
   })
 
-
   // 获取用户列表
   const fetchUsers = async () => {
     try {
@@ -57,9 +55,10 @@ export default function Settings() {
       if (data.success) {
         setUsers(data.users)
       }
-    } catch (error) {
-      toast.error("获取用户列表失败", {
-        description: error instanceof Error ? error.message : "服务器连接失败，请稍后重试",
+    }
+    catch (error) {
+      toast.error('获取用户列表失败', {
+        description: error instanceof Error ? error.message : '服务器连接失败，请稍后重试',
       })
     }
   }
@@ -83,7 +82,7 @@ export default function Settings() {
           password: values.password,
         }),
       })
-      
+
       const data = await response.json()
 
       if (!response.ok) {
@@ -91,57 +90,59 @@ export default function Settings() {
       }
 
       if (data.success) {
-        toast.success("用户创建成功", {
-          description: "新账户已成功添加",
+        toast.success('用户创建成功', {
+          description: '新账户已成功添加',
         })
         form.reset()
         setIsCreateMode(false)
         fetchUsers() // 刷新用户列表
       }
-    } catch (error) {
-      toast.error("创建用户失败", {
-        description: error instanceof Error ? error.message : "服务器连接失败，请稍后重试",
+    }
+    catch (error) {
+      toast.error('创建用户失败', {
+        description: error instanceof Error ? error.message : '服务器连接失败，请稍后重试',
       })
-    } finally {
+    }
+    finally {
       setLoading(false)
     }
   }
 
   // 删除用户
-const handleDeleteUser = async (userId: number) => {
-  
-  if (!confirm('确定要删除这个用户吗？此操作不可恢复。')) {
-    return
-  }
+  const handleDeleteUser = async (userId: number) => {
+    if (!confirm('确定要删除这个用户吗？此操作不可恢复。')) {
+      return
+    }
 
-  try {
+    try {
     // 使用查询参数传递ID
-    const response = await fetch(`/api/users?id=${userId}`, {
-      method: 'DELETE',
-    })
-    
-    const data = await response.json()
-
-    if (!response.ok) {
-      throw new Error(data.error || '删除用户失败')
-    }
-
-    if (data.success) {
-      toast.success("用户删除成功", {
-        description: "用户账户已删除",
+      const response = await fetch(`/api/users?id=${userId}`, {
+        method: 'DELETE',
       })
-      fetchUsers() // 刷新用户列表
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.error || '删除用户失败')
+      }
+
+      if (data.success) {
+        toast.success('用户删除成功', {
+          description: '用户账户已删除',
+        })
+        fetchUsers() // 刷新用户列表
+      }
     }
-  } catch (error) {
-    toast.error("删除用户失败", {
-      description: error instanceof Error ? error.message : "服务器连接失败，请稍后重试",
-    })
+    catch (error) {
+      toast.error('删除用户失败', {
+        description: error instanceof Error ? error.message : '服务器连接失败，请稍后重试',
+      })
+    }
   }
-}
 
   // 过滤用户列表
-  const filteredUsers = users.filter(user => 
-    user.account.toLowerCase().includes(searchTerm.toLowerCase())
+  const filteredUsers = users.filter(user =>
+    user.account.toLowerCase().includes(searchTerm.toLowerCase()),
   )
 
   return (
@@ -180,9 +181,9 @@ const handleDeleteUser = async (userId: number) => {
                         <FormControl>
                           <div className="relative">
                             <User className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                            <Input 
-                              placeholder="请输入需要添加的账号" 
-                              className="pl-8" 
+                            <Input
+                              placeholder="请输入需要添加的账号"
+                              className="pl-8"
                               {...field}
                             />
                           </div>
@@ -201,10 +202,10 @@ const handleDeleteUser = async (userId: number) => {
                         <FormControl>
                           <div className="relative">
                             <Lock className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                            <Input 
-                              type="password" 
-                              placeholder="请输入密码" 
-                              className="pl-8" 
+                            <Input
+                              type="password"
+                              placeholder="请输入密码"
+                              className="pl-8"
                               {...field}
                             />
                           </div>
@@ -223,10 +224,10 @@ const handleDeleteUser = async (userId: number) => {
                         <FormControl>
                           <div className="relative">
                             <Lock className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                            <Input 
-                              type="password" 
-                              placeholder="请再次输入密码" 
-                              className="pl-8" 
+                            <Input
+                              type="password"
+                              placeholder="请再次输入密码"
+                              className="pl-8"
                               {...field}
                             />
                           </div>
@@ -237,8 +238,8 @@ const handleDeleteUser = async (userId: number) => {
                   />
 
                   <div className="flex gap-2">
-                    <Button 
-                      type="submit" 
+                    <Button
+                      type="submit"
                       disabled={loading}
                     >
                       {loading ? (
@@ -250,9 +251,9 @@ const handleDeleteUser = async (userId: number) => {
                         '创建用户'
                       )}
                     </Button>
-                    <Button 
-                      type="button" 
-                      variant="outline" 
+                    <Button
+                      type="button"
+                      variant="outline"
                       onClick={() => setIsCreateMode(false)}
                     >
                       取消
@@ -270,17 +271,17 @@ const handleDeleteUser = async (userId: number) => {
             <h2 className="text-2xl font-semibold">用户列表</h2>
             <p className="text-muted-foreground">管理系统中的所有用户账户</p>
           </div>
-          
+
           <div className="relative max-w-sm mt-4">
             <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input 
-              placeholder="搜索用户..." 
-              className="pl-8" 
+            <Input
+              placeholder="搜索用户..."
+              className="pl-8"
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={e => setSearchTerm(e.target.value)}
             />
           </div>
-          
+
           <div className="border rounded-lg">
             <Table>
               <TableHeader>
@@ -298,7 +299,7 @@ const handleDeleteUser = async (userId: number) => {
                     </TableCell>
                   </TableRow>
                 ) : (
-                  filteredUsers.map((user) => (
+                  filteredUsers.map(user => (
                     <TableRow key={user.id}>
                       <TableCell className="font-medium">{user.account}</TableCell>
                       <TableCell>{new Date(user.createdAt).toLocaleDateString()}</TableCell>
@@ -309,7 +310,8 @@ const handleDeleteUser = async (userId: number) => {
                             size="sm"
                             className="h-5 border-0 hover:bg-transparent"
                             onClick={() => handleDeleteUser(Number(user.id))}
-                          ><Trash2 className="h-4 w-4" /></Button>
+                          ><Trash2 className="h-4 w-4" />
+                          </Button>
                         </div>
                       </TableCell>
                     </TableRow>

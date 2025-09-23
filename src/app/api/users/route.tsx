@@ -20,14 +20,14 @@ export async function GET() {
 
     return NextResponse.json({
       success: true,
-      users
+      users,
     })
-
-  } catch (error) {
+  }
+  catch (error) {
     console.error('获取用户列表错误:', error)
     return NextResponse.json(
       { success: false, error: '服务器错误，请稍后重试' },
-      { status: 500 }
+      { status: 500 },
     )
   }
 }
@@ -39,13 +39,13 @@ export async function POST(request: Request) {
 
     // 检查用户是否已存在
     const existingUser = await prisma.user.findUnique({
-      where: { account }
+      where: { account },
     })
 
     if (existingUser) {
       return NextResponse.json(
         { success: false, error: '用户账号已存在' },
-        { status: 400 }
+        { status: 400 },
       )
     }
 
@@ -66,18 +66,17 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
-      user: userWithoutPassword
+      user: userWithoutPassword,
     })
-
-  } catch (error) {
+  }
+  catch (error) {
     console.error('创建用户错误:', error)
     return NextResponse.json(
       { success: false, error: '服务器错误，请稍后重试' },
-      { status: 500 }
+      { status: 500 },
     )
   }
 }
-
 
 // 删除用户
 export async function DELETE(request: Request) {
@@ -89,7 +88,7 @@ export async function DELETE(request: Request) {
     if (!id) {
       return NextResponse.json(
         { success: false, error: '用户ID不能为空' },
-        { status: 400 }
+        { status: 400 },
       )
     }
 
@@ -97,36 +96,37 @@ export async function DELETE(request: Request) {
     if (isNaN(userId)) {
       return NextResponse.json(
         { success: false, error: '无效的用户ID' },
-        { status: 400 }
+        { status: 400 },
       )
     }
 
     // 检查用户是否存在
     const existingUser = await prisma.user.findUnique({
-      where: { id: userId }
+      where: { id: userId },
     })
 
     if (!existingUser) {
       return NextResponse.json(
         { success: false, error: '用户不存在' },
-        { status: 404 }
+        { status: 404 },
       )
     }
 
     // 删除用户
     await prisma.user.delete({
-      where: { id: userId }
+      where: { id: userId },
     })
 
     return NextResponse.json({
       success: true,
-      message: '用户删除成功'
+      message: '用户删除成功',
     })
-  } catch (error) {
+  }
+  catch (error) {
     console.error('删除用户错误:', error)
     return NextResponse.json(
       { success: false, error: '服务器错误，请稍后重试' },
-      { status: 500 }
+      { status: 500 },
     )
   }
 }

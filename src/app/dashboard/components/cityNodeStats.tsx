@@ -24,9 +24,11 @@ export default function CityNodeStats() {
       const response = await fetch('/api/stats?type=city_node_count')
       const result = await response.json()
       setData(result)
-    } catch (error) {
+    }
+    catch (error) {
       console.error('获取城市节点数据失败:', error)
-    } finally {
+    }
+    finally {
       setLoading(false)
     }
   }
@@ -50,7 +52,7 @@ export default function CityNodeStats() {
       </div>
 
       <div className="flex overflow-hidden ">
-        <div className='flex w-full'>
+        <div className="flex w-full">
           <Table>
             <TableHeader>
               <TableRow className="bg-gray-50">
@@ -63,8 +65,8 @@ export default function CityNodeStats() {
             </TableHeader>
             <TableBody>
               {data.map((item, index) => (
-                <TableRow 
-                  key={index} 
+                <TableRow
+                  key={index}
                   className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}
                 >
                   <TableCell className="px-4 py-2">{item.city}</TableCell>
@@ -72,13 +74,14 @@ export default function CityNodeStats() {
                   <TableCell className="px-4 py-2">{item.hash}</TableCell>
                   <TableCell className="px-4 py-2">
                     <span className="bg-gray-100 px-2 py-1 rounded text-gray-700">
-                    {item.label}</span>
-                    </TableCell>
+                      {item.label}
+                    </span>
+                  </TableCell>
                   <TableCell className="px-4 py-2">{item.offset}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
-        </Table>
+          </Table>
         </div>
       </div>
     </div>

@@ -13,14 +13,14 @@ import { useAuthStore } from '@/store/auth'
 import { toast, Toaster } from 'sonner'
 
 const formSchema = z.object({
-    account: z.string().min(3, '账号至少需要3个字符'),
-    password: z.string().min(6, '密码至少需要6个字符'),
+  account: z.string().min(3, '账号至少需要3个字符'),
+  password: z.string().min(6, '密码至少需要6个字符'),
 })
 
 export default function LoginPage() {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
-  const setAuth = useAuthStore((state) => state.setAuth)
+  const setAuth = useAuthStore(state => state.setAuth)
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -39,7 +39,7 @@ export default function LoginPage() {
         },
         body: JSON.stringify(values),
       })
-      
+
       const data = await response.json()
 
       if (!response.ok) {
@@ -47,19 +47,21 @@ export default function LoginPage() {
       }
 
       if (data.success) {
-        toast.success("登录成功", {
-          description: "正在跳转到仪表盘...",
+        toast.success('登录成功', {
+          description: '正在跳转到仪表盘...',
         })
         setAuth(true)
         await new Promise(resolve => setTimeout(resolve, 1000))
         router.push('/dashboard')
         router.refresh()
       }
-    } catch (error) {
-      toast.error("登录失败", {
-        description: error instanceof Error ? error.message : "服务器连接失败，请稍后重试",
+    }
+    catch (error) {
+      toast.error('登录失败', {
+        description: error instanceof Error ? error.message : '服务器连接失败，请稍后重试',
       })
-    } finally {
+    }
+    finally {
       setLoading(false)
     }
   }
@@ -82,9 +84,9 @@ export default function LoginPage() {
                       <FormControl>
                         <div className="relative">
                           <User className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                          <Input 
-                            placeholder="请输入您的账号" 
-                            className="pl-8" 
+                          <Input
+                            placeholder="请输入您的账号"
+                            className="pl-8"
                             {...field}
                           />
                         </div>
@@ -109,20 +111,22 @@ export default function LoginPage() {
                     </FormItem>
                   )}
                 />
-                <Button 
-                  type="submit" 
-                  className="w-full" 
+                <Button
+                  type="submit"
+                  className="w-full"
                   disabled={loading}
                   size="lg"
                 >
-                  {loading ? (
-                    <div className="flex items-center gap-2">
-                      <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                      登录中...
-                    </div>
-                  ) : (
-                    '登录'
-                  )}
+                  {loading
+                    ? (
+                        <div className="flex items-center gap-2">
+                          <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                          登录中...
+                        </div>
+                      )
+                    : (
+                        '登录'
+                      )}
                 </Button>
               </form>
             </Form>

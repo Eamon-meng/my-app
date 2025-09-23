@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useCallback  } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import { formatNumber, validateNumber } from '@/lib/formatters'
 import LoadingCard from '@/components/ui/loadingCard'
 import ErrorCard from '@/components/ui/errorCard'
@@ -28,48 +28,49 @@ export default function AllocationStatus({ detailed = false }: { detailed?: bool
 
   // 获取时间参数（小时数）
   const getTimeHours = useCallback(() => {
-    
     if (timeFilter === 'custom' && customHours) {
       const hours = parseInt(customHours)
       return isNaN(hours) ? 24 : Math.max(1, hours) // 默认24小时，最少1小时
     }
-    
+
     return parseInt(timeFilter) || 24 // 默认24小时
   }, [timeFilter, customHours])
 
   // 计算超额量
   const calculateOverage = (assigned: number, count: number) => {
-    const overage = assigned - count;
-    return Math.max(0, overage); 
+    const overage = assigned - count
+    return Math.max(0, overage)
   }
 
   const fetchData = useCallback(async () => {
     try {
       setError(null)
       setLoading(true)
-      
+
       const hours = getTimeHours()
-      
+
       const response = await fetch(`/api/stats?type=allocation_status&hours=${hours}`)
-      
+
       if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`)
-      
+
       const result = await response.json()
-      
+
       // 数据验证
-      const validatedData = (result as ApiAllocationStatus[]).map((item) => ({
+      const validatedData = (result as ApiAllocationStatus[]).map(item => ({
         city: item.city || '未知',
         count: validateNumber(item.count),
         assigned: validateNumber(item.assigned),
       }))
-      
+
       const sortedData = validatedData.sort((a, b) => b.count - a.count)
-      
+
       setData(sortedData)
-    } catch (error) {
+    }
+    catch (error) {
       console.error('Failed to fetch allocation status:', error)
       setError(error instanceof Error ? error.message : 'Unknown error')
-    } finally {
+    }
+    finally {
       setLoading(false)
     }
   }, [getTimeHours])
@@ -86,13 +87,13 @@ export default function AllocationStatus({ detailed = false }: { detailed?: bool
   return (
     <div className="flex flex-col bg-white shadow rounded-lg p-6 overflow-hidden ">
       <h2 className="text-lg font-semibold mb-4">节点分配状态</h2>
-      
+
       {/* 时间筛选器 */}
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <label className="font-medium">时间筛选:</label>
-        <select 
-          value={timeFilter} 
-          onChange={(e) => setTimeFilter(e.target.value)}
+        <select
+          value={timeFilter}
+          onChange={e => setTimeFilter(e.target.value)}
           className="border rounded p-2"
         >
           <option value="1">最近1小时</option>
@@ -102,7 +103,7 @@ export default function AllocationStatus({ detailed = false }: { detailed?: bool
           <option value="168">最近7天</option>
           <option value="custom">自定义小时</option>
         </select>
-        
+
         {timeFilter === 'custom' && (
           <div className="flex items-center gap-2">
             <input
@@ -110,23 +111,23 @@ export default function AllocationStatus({ detailed = false }: { detailed?: bool
               min="1"
               max="720"
               value={customHours}
-              onChange={(e) => setCustomHours(e.target.value)}
+              onChange={e => setCustomHours(e.target.value)}
               placeholder="输入小时数"
               className="border rounded p-2 w-24"
             />
             <small>小时 (1-720)</small>
           </div>
         )}
-        
-        <button 
+
+        <button
           onClick={fetchData}
           className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
         >
           查询
         </button>
       </div>
-      
-      <div className='flex gap-6 overflow-hidden'>
+
+      <div className="flex gap-6 overflow-hidden">
         <div className="flex  w-full">
           <Table>
             <TableHeader>
@@ -141,8 +142,8 @@ export default function AllocationStatus({ detailed = false }: { detailed?: bool
               {data.map((item, index) => {
                 const overage = calculateOverage(item.assigned, item.count)
                 return (
-                  <TableRow 
-                    key={index} 
+                  <TableRow
+                    key={index}
                     className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}
                   >
                     <TableCell className="px-4 py-2">{item.city}</TableCell>

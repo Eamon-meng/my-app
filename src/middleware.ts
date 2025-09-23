@@ -9,7 +9,7 @@ export const config = {
 
 const isIgnored = [
   '/login',
-  "/api/auth/login"
+  '/api/auth/login',
 ]
 
 export async function middleware(request: NextRequest) {

@@ -10,12 +10,15 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { User, Lock, Search, Trash2, Plus, X } from 'lucide-react'
 import { toast, Toaster } from 'sonner'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { findUsers, createUser, removeUser } from '@/actions/user'
 
 // 用户类型定义
 interface UserData {
-  id: string
+  id: number
   account: string
-  createdAt: string
+  createdAt: Date
+  name: string | null
+  updatedAt: Date
 }
 
 const formSchema = z.object({
@@ -45,15 +48,10 @@ export default function Settings() {
   // 获取用户列表
   const fetchUsers = async () => {
     try {
-      const response = await fetch('/api/users')
-      const data = await response.json()
-
-      if (!response.ok) {
-        throw new Error(data.error || '获取用户列表失败')
-      }
+      const data = await findUsers()
 
       if (data.success) {
-        setUsers(data.users)
+        setUsers(data.data)
       }
     }
     catch (error) {
@@ -72,22 +70,11 @@ export default function Settings() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true)
     try {
-      const response = await fetch('/api/users', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          account: values.account,
-          password: values.password,
-        }),
+      const data = await createUser({
+        account: values.account,
+        password: values.password,
+        name: '',
       })
-
-      const data = await response.json()
-
-      if (!response.ok) {
-        throw new Error(data.error || '创建用户失败')
-      }
 
       if (data.success) {
         toast.success('用户创建成功', {
@@ -115,17 +102,7 @@ export default function Settings() {
     }
 
     try {
-    // 使用查询参数传递ID
-      const response = await fetch(`/api/users?id=${userId}`, {
-        method: 'DELETE',
-      })
-
-      const data = await response.json()
-
-      if (!response.ok) {
-        throw new Error(data.error || '删除用户失败')
-      }
-
+      const data = await removeUser(userId)
       if (data.success) {
         toast.success('用户删除成功', {
           description: '用户账户已删除',

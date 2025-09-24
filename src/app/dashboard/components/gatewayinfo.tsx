@@ -8,13 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-
-interface GatewayInfo {
-  macaddr: string
-  inner_ip: string
-  setid: string
-  enable: number
-}
+import { getGatewayInfo, type GatewayInfo } from '@/actions/stats'
 
 const filterSchema = z.object({
   status: z.string(),
@@ -75,13 +69,9 @@ export default function Gatewayinfo() {
     try {
       setLoading(true)
       setError('')
-      const response = await fetch('/api/stats?type=gateway_info')
-      if (!response.ok) {
-        throw new Error('获取网关信息失败')
-      }
-      const result = await response.json()
-      // const sortedData =  result.sort(( a,  b) => Number(a.inner_ip) - Number(b.inner_ip))
-      const sortedData = result.sort((a: GatewayInfo, b: GatewayInfo) =>
+      const result = await getGatewayInfo()
+
+      const sortedData = result.data.sort((a: GatewayInfo, b: GatewayInfo) =>
         sortByIpAddress(a.inner_ip, b.inner_ip),
       )
       setData(sortedData)

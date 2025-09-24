@@ -2,14 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '@/components/ui/table'
-
-interface CityNode {
-  city: string
-  count: number
-  hash: string
-  label: string
-  offset: string
-}
+import { getCityNodeCount, type CityNode } from '@/actions/stats'
 
 export default function CityNodeStats() {
   const [data, setData] = useState<CityNode[]>([])
@@ -21,9 +14,8 @@ export default function CityNodeStats() {
 
   const fetchData = async () => {
     try {
-      const response = await fetch('/api/stats?type=city_node_count')
-      const result = await response.json()
-      setData(result)
+      const result = await getCityNodeCount()
+      setData(result.data)
     }
     catch (error) {
       console.error('获取城市节点数据失败:', error)

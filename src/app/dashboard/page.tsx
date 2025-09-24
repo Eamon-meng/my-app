@@ -9,6 +9,8 @@ import AllocationStatus from './components/allocationStatus'
 import Settings from './components/settings'
 import Edge from './components/edge'
 import { LogOut } from 'lucide-react'
+import { logout } from '@/actions/auth'
+import { toast } from 'sonner'
 
 const tabs = [
   { id: 'gatewayInfo', label: '网关信息' },
@@ -37,11 +39,9 @@ function DashboardContent() {
   const handleLogout = async () => {
     setIsLoading(true)
     try {
-      const response = await fetch('/api/auth/logout', {
-        method: 'POST',
-      })
+      const response = await logout()
 
-      if (response.ok) {
+      if (response) {
         // 退出成功后跳转到登录页
         router.push('/login')
         router.refresh()

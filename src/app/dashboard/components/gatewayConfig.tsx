@@ -3,23 +3,17 @@ import { useEffect, useState, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '@/components/ui/table'
 import { Pagination } from '@/components/ui/pagination'
+import { getGatewayConfig, type GatewayConfig } from '@/actions/stats'
 
-interface GatewayConfig {
-  city: string
-  edge: string
-  user: string
-  public: string
-  inner_ip: string
-  ischange: number
-  isonline: number
-}
-
-interface ApiResponse {
-  data: GatewayConfig[]
-  totalCount: number
-  currentPage: number
-  totalPages: number
-}
+// interface GatewayConfig {
+//   city: string
+//   edge: string
+//   user: string
+//   public: string
+//   inner_ip: string
+//   ischange: number
+//   isonline: number
+// }
 
 function GatewayConfigContent() {
   const [data, setData] = useState<GatewayConfig[]>([])
@@ -59,18 +53,7 @@ function GatewayConfigContent() {
       // 计算偏移量
       const offset = (page - 1) * limit
 
-      // 构建API URL
-      let apiUrl = `/api/stats?type=gateway_config&offset=${offset}&limit=${limit}`
-      if (mac.trim()) {
-        apiUrl += `&mac=${encodeURIComponent(mac)}`
-      }
-
-      const response = await fetch(apiUrl)
-      if (!response.ok) {
-        throw new Error(`HTTP错误! 状态: ${response.status}`)
-      }
-
-      const result: ApiResponse = await response.json()
+      const result = await getGatewayConfig(offset, limit, mac)
 
       // 检查返回的数据是否有效
       if (!result.data || result.data.length === 0) {

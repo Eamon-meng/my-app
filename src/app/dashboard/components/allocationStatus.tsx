@@ -1,23 +1,10 @@
 'use client'
 
 import { useEffect, useState, useCallback } from 'react'
-import { formatNumber, validateNumber } from '@/lib/formatters'
 import LoadingCard from '@/components/ui/loadingCard'
 import ErrorCard from '@/components/ui/errorCard'
 import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '@/components/ui/table'
-
-interface AllocationStatus {
-  city: string
-  count: number
-  assigned: number
-}
-
-interface ApiAllocationStatus {
-  city?: string
-  count: number | string | bigint
-  assigned: number | string | bigint
-  unique_allocated_ips: number | string | bigint
-}
+import { getAllocationStatus, type AllocationStatus } from '@/actions/stats'
 
 export default function AllocationStatus({ detailed = false }: { detailed?: boolean }) {
   const [data, setData] = useState<AllocationStatus[]>([])
@@ -48,21 +35,16 @@ export default function AllocationStatus({ detailed = false }: { detailed?: bool
       setLoading(true)
 
       const hours = getTimeHours()
-
-      const response = await fetch(`/api/stats?type=allocation_status&hours=${hours}`)
-
-      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`)
-
-      const result = await response.json()
+      const result = await getAllocationStatus(hours)
 
       // 数据验证
-      const validatedData = (result as ApiAllocationStatus[]).map(item => ({
+      const validatedData = (result.data).map(item => ({
         city: item.city || '未知',
-        count: validateNumber(item.count),
-        assigned: validateNumber(item.assigned),
+        count: item.count || BigInt(0),
+        assigned: item.assigned || BigInt(0),
       }))
 
-      const sortedData = validatedData.sort((a, b) => b.count - a.count)
+      const sortedData = validatedData.sort((a, b) => Number(b.count - a.count))
 
       setData(sortedData)
     }
@@ -140,18 +122,18 @@ export default function AllocationStatus({ detailed = false }: { detailed?: bool
             </TableHeader>
             <TableBody>
               {data.map((item, index) => {
-                const overage = calculateOverage(item.assigned, item.count)
+                const overage = calculateOverage(Number(item.assigned), Number(item.count))
                 return (
                   <TableRow
                     key={index}
                     className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}
                   >
                     <TableCell className="px-4 py-2">{item.city}</TableCell>
-                    <TableCell className="px-4 py-2">{formatNumber(item.count)}</TableCell>
-                    <TableCell className="px-4 py-2">{formatNumber(item.assigned)}</TableCell>
+                    <TableCell className="px-4 py-2">{item.count}</TableCell>
+                    <TableCell className="px-4 py-2">{item.assigned}</TableCell>
                     <TableCell className="px-4 py-2">
                       <span className={overage > 0 ? 'text-red-600 font-medium' : ''}>
-                        {formatNumber(overage)}
+                        {overage}
                       </span>
                     </TableCell>
                   </TableRow>

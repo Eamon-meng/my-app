@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { validateNumber } from '@/lib/formatters'
 import { Pagination } from '@/components/ui/pagination'
 import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '@/components/ui/table'
+import { getEdgeNodes } from '@/actions/stats'
 
 interface Edge {
   id: number
@@ -39,10 +40,9 @@ export default function Edge() {
       // 计算偏移量
       const offset = (currentPage - 1) * itemsPerPage
 
-      const response = await fetch(`/api/stats?type=edge_nodes&offset=${offset}&limit=${itemsPerPage}`)
-      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`)
+      // if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`)
 
-      const result = await response.json()
+      const result = await getEdgeNodes(offset, itemsPerPage)
       type ResultEdge = {
         id: number
         macaddr: string

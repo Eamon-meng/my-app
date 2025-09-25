@@ -91,37 +91,6 @@ model token {
   updatetime   DateTime @default(now()) @db.DateTime(0)
 }
 
-model change_city {
-  id         Int       @id @default(autoincrement())
-  time       DateTime? @db.Timestamp(0)
-  city_id    Int?
-  count      Int?
-  offset_old Int?
-  offset_new Int?
-
-  @@index([time], map: "change_city_time_index")
-}
-
-model Account {
-  id                String  @id @default(cuid())
-  userId            Int     @map("user_id")
-  type              String
-  provider          String
-  providerAccountId String  @map("provider_account_id")
-  refresh_token     String? @db.Text
-  access_token      String? @db.Text
-  expires_at        Int?
-  token_type        String?
-  scope             String?
-  id_token          String? @db.Text
-  session_state     String?
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([provider, providerAccountId])
-  @@map("accounts")
-}
-
 model User {
   id        Int       @id @default(autoincrement())
   account   String    @unique
@@ -130,7 +99,6 @@ model User {
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   sessions  Session[]
-  accounts  Account[]
 
   @@map("users")
 }
@@ -144,16 +112,4 @@ model Session {
 
   @@index([userId])
   @@map("sessions")
-}
-
-model VerificationCode {
-  id        Int      @id @default(autoincrement())
-  account     String
-  code      String
-  type      String
-  expiresAt DateTime
-  createdAt DateTime @default(now())
-
-  @@index([account, type])
-  @@map("verification_codes")
 }

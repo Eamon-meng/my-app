@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { validateNumber } from '@/lib/formatters'
+import { validateNumber } from '@/lib/utils'
 import { Pagination } from '@/components/ui/pagination'
 import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '@/components/ui/table'
 import { getEdgeNodes } from '@/actions/stats'

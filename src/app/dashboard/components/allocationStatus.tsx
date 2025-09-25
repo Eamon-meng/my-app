@@ -83,23 +83,7 @@ export default function AllocationStatus({ detailed = false }: { detailed?: bool
           <option value="12">最近12小时</option>
           <option value="24">最近24小时</option>
           <option value="168">最近7天</option>
-          <option value="custom">自定义小时</option>
         </select>
-
-        {timeFilter === 'custom' && (
-          <div className="flex items-center gap-2">
-            <input
-              type="number"
-              min="1"
-              max="720"
-              value={customHours}
-              onChange={e => setCustomHours(e.target.value)}
-              placeholder="输入小时数"
-              className="border rounded p-2 w-24"
-            />
-            <small>小时 (1-720)</small>
-          </div>
-        )}
 
         <button
           onClick={fetchData}

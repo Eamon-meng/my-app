@@ -1,49 +1,48 @@
 'use server'
-import prisma from '@/lib/prisma'
+
+import { Page, Res } from '@/lib/api'
+import drizzle, { change, cityhash, count, desc, edge, eq, gateway, is, sql, token } from '@/lib/drizzle'
 
 export type AllocationStatus = {
   city: string
-  count: bigint
-  assigned: bigint
+  count: number
+  assigned: number
 }
 
 // 城市分配状态
-export async function getAllocationStatus(hours: number) {
+export async function getAllocationStatus(hours: number = 24) {
   try {
-    const hoursNum = hours || 24
-    // 使用参数化查询防止SQL注入
-    const result: AllocationStatus[] = await prisma.$queryRaw`
-            SELECT 
-                city, 
-                c1.count AS count, 
-                c2.assigned AS assigned
-            FROM
-                cityhash
-                LEFT JOIN (
-                SELECT 
-                    city_id, 
-                    COUNT(*) AS count
-                FROM
-                    edge
-                WHERE
-                    active = 1
-                GROUP BY
-                    city_id
-                ) c1 ON c1.city_id = cityhash.id
-                LEFT JOIN (
-                SELECT 
-                    city AS city_id, 
-                    COUNT(*) AS assigned
-                FROM
-                    \`change\`
-                WHERE
-                    time > NOW() - INTERVAL ${hoursNum} HOUR
-                GROUP BY
-                    city
-                ) c2 ON c2.city_id = cityhash.id
-            WHERE
-                cityhash.macaddr IS NOT NULL;
-            `
+    const c1 = drizzle
+      .select({
+        cityId: edge.cityId,
+        count: count().as('count'),
+      })
+      .from(edge)
+      .where(eq(edge.active, 1))
+      .groupBy(edge.cityId)
+      .as('c1')
+
+    const c2 = drizzle
+      .select({
+        cityId: change.city,
+        assigned: count().as('assigned'),
+      })
+      .from(change)
+      .where(sql`time > NOW() - INTERVAL ${hours} HOUR`)
+      .groupBy(change.city)
+      .as('c2')
+
+    const result = await drizzle
+      .select({
+        city: cityhash.city,
+        count: sql<number>`c1.count`,
+        assigned: sql<number>`ifnull(c2.assigned, 0)`,
+      })
+      .from(cityhash)
+      .leftJoin(c1, eq(c1.cityId, cityhash.id))
+      .leftJoin(c2, eq(c2.cityId, cityhash.id))
+      .where(sql`cityhash.macaddr is not null`)
+
     return {
       success: true,
       data: result,
@@ -70,11 +69,16 @@ export type GatewayInfo = {
 // 获取网关基本信息
 export async function getGatewayInfo() {
   try {
-    const result: GatewayInfo[] = await prisma.$queryRaw`
-            SELECT macaddr, inner_ip, setid, enable
-            FROM token
-            ORDER BY macaddr
-        `
+    const result = await drizzle
+      .select({
+        macaddr: token.macaddr,
+        inner_ip: token.innerIp,
+        setid: token.setid,
+        enable: token.enable,
+      })
+      .from(token)
+      .orderBy(token.macaddr)
+
     return {
       success: true,
       data: result,
@@ -91,88 +95,63 @@ export async function getGatewayInfo() {
 }
 
 export type GatewayConfig = {
-  city: string
+  city: string | null
   edge: string
   user: string
-  public: string
+  public: string | null
   inner_ip: string
   ischange: number
   isonline: number
 }
 
 // 网关配置
-export async function getGatewayConfig(off: number, itemsPerPage: number, mac?: string) {
+export async function getGatewayConfig(page?: number, mac?: string): Promise<Res<Page<GatewayConfig>>> {
   try {
-    const offset = off || 0
-    const limit = itemsPerPage || 100
-
-    // 获取总数
-    let totalCountQuery = ''
-    let totalCountParams: (string | number)[] = []
-
-    if (mac) {
-      totalCountQuery = `
-                SELECT COUNT(*) as total
-                FROM gateway
-                LEFT JOIN cityhash ON cityhash.hash = gateway.cityhash
-                LEFT JOIN edge ON edge.macaddr = gateway.edge
-                WHERE gateway.macaddr = ?
-            `
-      totalCountParams = [mac]
-    }
-    else {
-      totalCountQuery = `
-                SELECT COUNT(*) as total
-                FROM gateway
-            `
+    if (!page && !mac) {
+      throw new Error('页码和MAC地址不能同时为空')
     }
 
-    const totalCountResult = await prisma.$queryRawUnsafe<[{ total: bigint }]>(
-      totalCountQuery,
-      ...totalCountParams,
-    )
-    const totalCount = Number(totalCountResult[0]?.total || 0)
-
-    // 获取分页数据
-    let query = `
-            select edge, city, user, public, inner_ip, ischange, isonline
-            from
-                gateway
-                left join cityhash
-                    on cityhash.hash = gateway.cityhash
-                left join edge
-                    on edge.macaddr = gateway.edge
-        `
-    let params: (string | number)[] = []
-
-    if (mac) {
-      query += ' WHERE gateway.macaddr = ?'
-      params = [mac]
-    }
-    else {
-      query += ' LIMIT ? OFFSET ?'
-      params.push(limit, offset)
-    }
-
-    // 指定返回类型
-    const result: GatewayConfig[] = await prisma.$queryRawUnsafe<GatewayConfig[]>(query, ...params)
+    page = mac ? 1 : Math.max(1, page || 1)
+    const [total, result] = await Promise.all([
+      drizzle.$count(gateway, mac ? eq(gateway.macaddr, mac) : undefined),
+      drizzle
+        .select({
+          city: cityhash.city,
+          edge: gateway.edge,
+          user: gateway.user,
+          public: edge.public,
+          inner_ip: gateway.network,
+          ischange: gateway.ischange,
+          isonline: gateway.isonline,
+        })
+        .from(gateway)
+        .leftJoin(cityhash, eq(cityhash.hash, gateway.cityhash))
+        .leftJoin(edge, eq(edge.macaddr, gateway.edge))
+        .where(mac ? eq(gateway.macaddr, mac) : undefined)
+        .orderBy(gateway.macaddr, sql`cast(regexp_replace(gateway.network, '172.30.168.', '') as unsigned)`)
+        .offset((page - 1) * 250)
+        .limit(250),
+    ])
 
     return {
-      data: result,
-      totalCount: totalCount,
-      currentPage: Math.floor(offset / limit) + 1,
-      totalPages: Math.ceil(totalCount / limit),
+      success: true,
+      data: {
+        total,
+        page,
+        size: 250,
+        items: result,
+      },
     }
   }
   catch (error) {
     console.error('Gateway config query error:', error)
     return {
       success: false,
-      data: [],
       error: '查询网关配置失败',
     }
   }
 }
+
 export type CityNode = {
   city: string
   count: number
@@ -184,25 +163,29 @@ export type CityNode = {
 // 城市节点数量分布
 export async function getCityNodeCount() {
   try {
-    const result: CityNode[] = await prisma.$queryRaw`
-                select c.city, c.hash, c.label, e.count, c.\`offset\`
-                from
-                    cityhash c
-                    left join (
-                        select  city_id, count(*) as count
-                        from
-                            edge
-                        where
-                            edge.active is true
-                        group by 
-                            city_id
-                    ) e
-                    on c.id = e.city_id
-                group by
-                    c.hash
-                order by
-                    count desc
-        `
+    const e = drizzle
+      .select({
+        cityId: edge.cityId,
+        count: count().as('count'),
+      })
+      .from(edge)
+      .where(eq(edge.active, 1))
+      .groupBy(edge.cityId)
+      .as('e')
+
+    const result = await drizzle
+      .select({
+        city: cityhash.city,
+        hash: cityhash.hash,
+        label: cityhash.label,
+        count: sql<number>`ifnull(e.count, 0)`,
+        offset: cityhash.offset,
+      })
+      .from(cityhash)
+      .leftJoin(e, eq(e.cityId, cityhash.id))
+      .groupBy(cityhash.hash)
+      .orderBy(desc(sql`e.count`))
+
     return {
       success: true,
       data: result,
@@ -219,32 +202,39 @@ export async function getCityNodeCount() {
 }
 
 // 获取节点信息
-export async function getEdgeNodes(off: number, itemsPerPage: number) {
+export async function getEdgeNodes(page: number, size: number) {
   try {
-    const offset = off || 0
-    const limit = itemsPerPage || 100
-    // 获取总数 - 使用类型断言
-    const totalCountResult = await prisma.$queryRaw<[{ total: bigint }]>`
-            SELECT COUNT(*) as total
-            FROM edge
-            WHERE active = true
-    `
-    const totalCount = Number(totalCountResult[0]?.total || 0)
+    const offset = Math.max(0, (page - 1)) * size
+    const limit = Math.min(100, Math.max(10, size))
 
-    // 获取分页数据
-    const result = await prisma.$queryRaw`
-            SELECT edge.id, edge.macaddr, city, public, isp, single, sole, arch, online
-            FROM edge
-            LEFT JOIN cityhash ON cityhash.id = edge.city_id
-            WHERE edge.active = true
-            ORDER BY edge.id
-            LIMIT ${limit} OFFSET ${offset}
-    `
+    const [total, data] = await Promise.all([
+      drizzle.$count(edge, eq(edge.active, 1)),
+      drizzle
+        .select({
+          id: edge.id,
+          macaddr: edge.macaddr,
+          city: cityhash.city,
+          public: edge.public,
+          isp: edge.isp,
+          single: edge.single,
+          sole: edge.sole,
+          arch: edge.arch,
+          online: edge.online,
+        })
+        .from(edge)
+        .leftJoin(cityhash, eq(cityhash.id, edge.cityId))
+        .where(eq(edge.active, 1))
+        .orderBy(edge.id)
+        .offset(offset)
+        .limit(limit),
+
+    ])
+
     return {
-      data: result,
-      totalCount: totalCount,
+      data,
+      totalCount: total,
       currentPage: Math.floor(offset / limit) + 1,
-      totalPages: Math.ceil(totalCount / limit),
+      totalPages: Math.ceil(total / limit),
     }
   }
   catch (error) {

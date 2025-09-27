@@ -4,79 +4,56 @@ import { useSearchParams } from 'next/navigation'
 import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '@/components/ui/table'
 import { Pagination } from '@/components/ui/pagination'
 import { getGatewayConfig, type GatewayConfig } from '@/actions/stats'
-
-// interface GatewayConfig {
-//   city: string
-//   edge: string
-//   user: string
-//   public: string
-//   inner_ip: string
-//   ischange: number
-//   isonline: number
-// }
+import { toast } from 'sonner'
 
 function GatewayConfigContent() {
   const [data, setData] = useState<GatewayConfig[]>([])
   const [loading, setLoading] = useState(false)
   const [macAddress, setMacAddress] = useState('')
-  const [error, setError] = useState('')
   const searchParams = useSearchParams()
 
   // 分页状态
-  const [currentPage, setCurrentPage] = useState(1)
-  const [itemsPerPage, setItemsPerPage] = useState(100)
-  const [totalItems, setTotalItems] = useState(0)
-
-  // 判断是否为MAC地址查询（用于控制分页显示）
-  const isMacQuery = !!macAddress
+  const [page, setPage] = useState(1)
+  const [total, setTotal] = useState(0)
 
   // 监听URL的mac参数变化
   useEffect(() => {
     const urlMac = searchParams.get('mac')
     if (urlMac) {
       setMacAddress(urlMac)
-      setCurrentPage(1) // 重置到第一页
-      fetchData(urlMac, 1, itemsPerPage)
+      setPage(1) // 重置到第一页
+      fetchData(urlMac, 1)
     }
     else {
       setMacAddress('')
-      setCurrentPage(1) // 重置到第一页
-      fetchData('', 1, itemsPerPage)
+      setPage(1) // 重置到第一页
+      fetchData('', 1)
     }
   }, [searchParams])
 
-  const fetchData = async (mac: string, page: number = 1, limit: number = itemsPerPage) => {
+  const fetchData = async (mac: string, page: number = 1) => {
     setLoading(true)
-    setError('')
-
     try {
       // 计算偏移量
-      const offset = (page - 1) * limit
-
-      const result = await getGatewayConfig(offset, limit, mac)
-
-      // 检查返回的数据是否有效
-      if (!result.data || result.data.length === 0) {
-        if (mac.trim()) {
-          setError(`未找到MAC地址为 ${mac} 的网关配置信息`)
-        }
-        else {
-          setError('未找到任何网关配置信息')
-        }
-        setData([])
-        setTotalItems(0)
-        return
+      const result = await getGatewayConfig(page, mac)
+      if (!result.success) {
+        throw new Error(result.error || '查询网关配置失败')
       }
 
-      setData(result.data)
+      const shrink = ['黔东南', '延边']
+      result.data.items.forEach((item) => {
+        shrink.forEach((s) => {
+          if (item.city?.startsWith(s)) {
+            item.city = s
+          }
+        })
+      })
 
-      setTotalItems(result.totalCount || 0)
+      setData(result.data.items)
+      setTotal(result.data.total)
     }
     catch (error) {
-      console.error('获取网关配置失败:', error)
-      setError(error instanceof Error ? error.message : '获取网关配置失败')
-      setData([])
-      setTotalItems(0)
+      toast.error((error as Error).message || '获取网关配置失败')
     }
     finally {
       setLoading(false)
@@ -85,28 +62,26 @@ function GatewayConfigContent() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    setCurrentPage(1) // 重置到第一页
-    fetchData(macAddress, 1, itemsPerPage)
+    setPage(1) // 重置到第一页
+    fetchData(macAddress, 1)
   }
 
   // 处理页码变化
   const handlePageChange = (page: number) => {
-    setCurrentPage(page)
-    fetchData(macAddress, page, itemsPerPage)
+    setPage(page)
+    fetchData(macAddress, page)
   }
 
   // 处理每页显示数量变化
   const handleSizeChange = (size: number) => {
-    setItemsPerPage(size)
-    setCurrentPage(1)
-    fetchData(macAddress, 1, size)
+    setPage(1)
+    fetchData(macAddress, 1)
   }
 
   const getStatusBadge = (value: number, trueText: string = '是', falseText: string = '否') => {
     // 0是正常1是更新，正常（绿）+ 更新（红）
     return (
-      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-        value === 0 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${value === 0 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
         {value === 0 ? trueText : falseText}
       </span>
     )
@@ -139,7 +114,7 @@ function GatewayConfigContent() {
             value={macAddress}
             onChange={e => setMacAddress(e.target.value)}
             placeholder="输入MAC地址查询"
-            className="px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="px-4 py-2 h-10 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           />
           <button
             type="submit"
@@ -148,17 +123,6 @@ function GatewayConfigContent() {
             查询
           </button>
         </div>
-
-        {error && (
-          <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-md">
-            <div className="flex items-center text-red-800">
-              <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
-              </svg>
-              {error}
-            </div>
-          </div>
-        )}
       </form>
 
       {loading ? (
@@ -173,11 +137,11 @@ function GatewayConfigContent() {
               <Table>
                 <TableHeader>
                   <TableRow className="bg-gray-50">
-                    <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">城市</TableHead>
-                    <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">MAC地址</TableHead>
-                    <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">IP地址</TableHead>
-                    <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">线路</TableHead>
                     <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">端口</TableHead>
+                    <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">线路</TableHead>
+                    <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">城市</TableHead>
+                    <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">节点MAC</TableHead>
+                    <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">节点IP</TableHead>
                     <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">配置更新</TableHead>
                     <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">在用状态</TableHead>
                   </TableRow>
@@ -185,21 +149,11 @@ function GatewayConfigContent() {
                 <TableBody>
                   {data.map((item, index) => (
                     <TableRow key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-                      <TableCell>
-                        <span className="px-2 py-1 bg-gray-100 text-gray-700 rounded-full text-xs">
-                          {item.city}
-                        </span>
-                      </TableCell>
-                      <TableCell>
-                        <div className="font-mono text-sm text-blue-600 font-medium">{item.edge}</div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="font-mono text-sm text-green-600">{item.public}</div>
-                      </TableCell>
-                      <TableCell className="text-sm text-gray-900">{item.user}</TableCell>
-                      <TableCell>
-                        <div className="font-mono text-sm text-purple-600">{item.inner_ip}</div>
-                      </TableCell>
+                      <TableCell>{item.inner_ip}</TableCell>
+                      <TableCell>{item.user}</TableCell>
+                      <TableCell>{item.city}</TableCell>
+                      <TableCell>{item.edge}</TableCell>
+                      <TableCell>{item.public}</TableCell>
                       <TableCell>
                         {getStatusBadge(item.ischange, '正常', '更新')}
                       </TableCell>
@@ -213,7 +167,7 @@ function GatewayConfigContent() {
             </div>
             <div className="flex flex-1 flex-col gap-4 mb-6">
               <div className="bg-blue-50 p-4 rounded-lg border border-blue-100">
-                <div className="text-2xl font-bold text-blue-600">{totalItems}</div>
+                <div className="text-2xl font-bold text-blue-600">{total}</div>
                 <div className="text-sm text-blue-800">配置条数</div>
               </div>
               <div className="bg-green-50 p-4 rounded-lg border border-green-100">
@@ -231,12 +185,13 @@ function GatewayConfigContent() {
             </div>
           </div>
 
-          {/* 分页组件 - 仅在非MAC查询时显示 */}
-          {!isMacQuery && (
+          {/* 分页组件 */}
+          {!macAddress && (
             <Pagination
-              page={currentPage}
-              size={itemsPerPage}
-              total={totalItems}
+              total={total}
+              page={page}
+              size={250}
+              sizeOptions={[250]}
               onPageChange={handlePageChange}
               onSizeChange={handleSizeChange}
               className="mt-4"

@@ -1,5 +1,6 @@
 'use server'
-import prisma from '@/lib/prisma'
+import drizzle, { desc, eq, users } from '@/lib/drizzle'
+import { first } from '@/lib/utils'
 import { hash } from 'bcryptjs'
 
 type User = {
@@ -17,22 +18,20 @@ export async function findUsers(): Promise<{
   error: string
 }> {
   try {
-    const users = await prisma.user.findMany({
-      select: {
-        id: true,
-        account: true,
-        name: true,
-        createdAt: true,
-        updatedAt: true,
-      },
-      orderBy: {
-        createdAt: 'desc',
-      },
-    })
+    const result = await drizzle
+      .select({
+        id: users.id,
+        account: users.account,
+        name: users.name,
+        createdAt: users.createdat,
+        updatedAt: users.updatedat,
+      })
+      .from(users)
+      .orderBy(desc(users.createdat))
 
     return {
       success: true,
-      data: users,
+      data: result,
       error: '',
     }
   }
@@ -54,11 +53,10 @@ export async function createUser(params: {
 }) {
   try {
     // 检查用户是否已存在
-    const existingUser = await prisma.user.findUnique({
-      where: { account: params.account },
+    const user = await drizzle.query.users.findFirst({
+      where: eq(users.account, params.account),
     })
-
-    if (existingUser) {
+    if (user) {
       return {
         success: false,
         error: '用户账号已存在',
@@ -69,20 +67,31 @@ export async function createUser(params: {
     const hashedPassword = await hash(params.password, 10)
 
     // 创建用户
-    const user = await prisma.user.create({
-      data: {
-        account: params.account,
-        password: hashedPassword,
-        name: params.name || params.account,
-      },
-    })
+    const id = first(
+      await drizzle
+        .insert(users)
+        .values({
+          account: params.account,
+          password: hashedPassword,
+          name: params.name || params.account,
+        }).$returningId(),
+      r => r.id,
+    )
+    if (!id) {
+      return {
+        success: false,
+        error: '创建用户失败',
+      }
+    }
 
     // 不返回密码字段
-    const { password: _, ...userWithoutPassword } = user
-
     return {
       success: true,
-      user: userWithoutPassword,
+      user: {
+        id,
+        account: params.account,
+        name: params.name || params.account,
+      },
     }
   }
   catch (error) {
@@ -97,38 +106,10 @@ export async function createUser(params: {
 // 删除用户
 export async function removeUser(id: number) {
   try {
-    if (!id) {
-      return {
-        success: false,
-        error: '用户ID不能为空',
-      }
-    }
+    await drizzle
+      .delete(users)
+      .where(eq(users.id, id))
 
-    // const userId = parseInt(id)
-    if (isNaN(id)) {
-      return {
-        success: false,
-        error: '无效的用户ID',
-      }
-    }
-
-    // 检查用户是否存在
-    const existingUser = await prisma.user.findUnique({
-      where: { id: id },
-    })
-
-    if (!existingUser) {
-      return {
-        status: 404,
-        success: false,
-        error: '用户不存在',
-      }
-    }
-
-    // 删除用户
-    await prisma.user.delete({
-      where: { id: id },
-    })
     return {
       success: true,
       message: '用户删除成功',

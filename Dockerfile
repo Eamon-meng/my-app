@@ -14,7 +14,6 @@ WORKDIR /app
 COPY --from=dep /app/node_modules ./node_modules
 COPY . .
 
-RUN bun prisma generate
 RUN bun run build
 
 # 生产阶段

@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { validateNumber } from '@/lib/utils'
 import { Pagination } from '@/components/ui/pagination'
 import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '@/components/ui/table'
 import { getEdgeNodes } from '@/actions/stats'
@@ -56,15 +55,15 @@ export default function Edge() {
       }
 
       const validatedData = (result.data as ResultEdge[]).map(item => ({
-        id: validateNumber(item.id),
+        id: item.id,
         macaddr: item.macaddr || '',
         city: item.city || '',
         public: item.public || '',
         isp: item.isp || '',
         single: item.single,
         sole: item.sole,
-        arch: validateNumber(item.arch),
-        online: validateNumber(item.online),
+        arch: item.arch,
+        online: item.online,
       }))
 
       setData(validatedData)

@@ -40,11 +40,11 @@ export default function AllocationStatus({ detailed = false }: { detailed?: bool
       // 数据验证
       const validatedData = (result.data).map(item => ({
         city: item.city || '未知',
-        count: item.count || BigInt(0),
-        assigned: item.assigned || BigInt(0),
+        count: item.count,
+        assigned: item.assigned,
       }))
 
-      const sortedData = validatedData.sort((a, b) => Number(b.count - a.count))
+      const sortedData = validatedData.sort((a, b) => b.count - a.count)
 
       setData(sortedData)
     }

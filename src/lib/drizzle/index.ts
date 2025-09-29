@@ -1,20 +1,20 @@
-import 'dotenv/config'
-import { drizzle as client, MySql2Database } from 'drizzle-orm/mysql2'
+import 'server-only'
+import { drizzle as client, type MySql2Database } from 'drizzle-orm/mysql2'
 import * as schema from './schema'
 
-declare global {
-  var drizzle: MySql2Database<typeof schema> | undefined
-}
+const globalForDrizzle = globalThis as { drizzle?: MySql2Database<typeof schema> }
 
-const drizzle = new Proxy({} as MySql2Database<typeof schema>, {
+const proxy = new Proxy({} as MySql2Database<typeof schema>, {
   get(_, prop) {
-    if (!global.drizzle && process.env.NODE_ENV !== 'production') {
-      global.drizzle = client(process.env.DATABASE_URL!, { mode: 'default', schema })
+    if (!globalForDrizzle.drizzle) {
+      globalForDrizzle.drizzle = client(process.env.DATABASE_URL!, { mode: 'default', schema })
     }
-    return global.drizzle![prop as keyof typeof global.drizzle]
+
+    const drizzle = globalForDrizzle.drizzle
+    return drizzle[prop as keyof typeof drizzle]
   },
 })
 
-export default drizzle
+export default proxy
 export * from './schema'
 export * from 'drizzle-orm'

@@ -137,13 +137,13 @@ function GatewayConfigContent() {
               <Table>
                 <TableHeader>
                   <TableRow className="bg-gray-50">
-                    <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">端口</TableHead>
-                    <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">线路</TableHead>
-                    <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">城市</TableHead>
-                    <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">节点MAC</TableHead>
-                    <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">节点IP</TableHead>
-                    <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">配置更新</TableHead>
-                    <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">在用状态</TableHead>
+                    <TableHead className="text-xs text-gray-500 uppercase tracking-wider">端口</TableHead>
+                    <TableHead className="text-xs text-gray-500 uppercase tracking-wider">线路</TableHead>
+                    <TableHead className="text-xs text-gray-500 uppercase tracking-wider">城市</TableHead>
+                    <TableHead className="text-xs text-gray-500 uppercase tracking-wider">节点MAC</TableHead>
+                    <TableHead className="text-xs text-gray-500 uppercase tracking-wider">节点IP</TableHead>
+                    <TableHead className="text-xs text-gray-500 uppercase tracking-wider">配置更新</TableHead>
+                    <TableHead className="text-xs text-gray-500 uppercase tracking-wider">在用状态</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>

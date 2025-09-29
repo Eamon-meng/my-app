@@ -62,7 +62,7 @@ export async function getAllocationStatus(hours: number = 24) {
 export type GatewayInfo = {
   macaddr: string
   inner_ip: string
-  setid: string
+  setid: number
   enable: number
 }
 
@@ -77,7 +77,7 @@ export async function getGatewayInfo() {
         enable: token.enable,
       })
       .from(token)
-      .orderBy(token.macaddr)
+      .orderBy(sql`cast(regexp_replace(token.inner_ip, '192.168.50.', '') as unsigned)`)
 
     return {
       success: true,
@@ -128,7 +128,7 @@ export async function getGatewayConfig(page?: number, mac?: string): Promise<Res
         .leftJoin(cityhash, eq(cityhash.hash, gateway.cityhash))
         .leftJoin(edge, eq(edge.macaddr, gateway.edge))
         .where(mac ? eq(gateway.macaddr, mac) : undefined)
-        .orderBy(gateway.macaddr, sql`cast(regexp_replace(gateway.network, '172.30.168.', '') as unsigned)`)
+        .orderBy(sql`inet_aton(gateway.inner_ip)`)
         .offset((page - 1) * 250)
         .limit(250),
     ])
@@ -156,8 +156,8 @@ export type CityNode = {
   city: string
   count: number
   hash: string
-  label: string
-  offset: string
+  label: string | null
+  offset: number
 }
 
 // 城市节点数量分布

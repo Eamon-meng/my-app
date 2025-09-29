@@ -16,16 +16,6 @@ const filterSchema = z.object({
 
 type FilterSchema = z.infer<typeof filterSchema>
 
-// IP地址排序函数
-const sortByIpAddress = (a: string, b: string): number => {
-  const ipToNumber = (ip: string): number => {
-    const parts = ip.split('.').map(part => parseInt(part, 10))
-    return (parts[0] << 24) + (parts[1] << 16) + (parts[2] << 8) + parts[3]
-  }
-
-  return ipToNumber(a) - ipToNumber(b)
-}
-
 export default function Gatewayinfo() {
   const [data, setData] = useState<GatewayInfo[]>([])
   const [filteredData, setFilteredData] = useState<GatewayInfo[]>([])
@@ -71,11 +61,8 @@ export default function Gatewayinfo() {
       setError('')
       const result = await getGatewayInfo()
 
-      const sortedData = result.data.sort((a: GatewayInfo, b: GatewayInfo) =>
-        sortByIpAddress(a.inner_ip, b.inner_ip),
-      )
-      setData(sortedData)
-      setFilteredData(sortedData) // 初始化时设置filteredData
+      setData(result.data)
+      setFilteredData(result.data) // 初始化时设置filteredData
     }
     catch (error) {
       console.error('Failed to fetch gateway info:', error)

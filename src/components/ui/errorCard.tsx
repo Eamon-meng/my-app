@@ -8,7 +8,7 @@ export default function ErrorCard({
   onRetry: () => void
 }) {
   return (
-    <div className="bg-white shadow rounded-lg p-6 text-red-600">
+    <div className="bg-white shadow p-6 text-red-600">
       <h2 className="text-lg font-semibold mb-2">{title}</h2>
       <p>加载失败: {error}</p>
       <button

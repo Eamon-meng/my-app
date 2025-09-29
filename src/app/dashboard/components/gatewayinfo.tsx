@@ -9,12 +9,73 @@ import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { getGatewayInfo, type GatewayInfo } from '@/actions/stats'
+import { Copy, Check } from 'lucide-react'
 
 const filterSchema = z.object({
   status: z.string(),
 })
 
 type FilterSchema = z.infer<typeof filterSchema>
+
+const SmartCopyButton = ({
+  data,
+  mode = 'single',
+}: {
+  data: string | GatewayInfo[]
+  mode?: 'single' | 'batch'
+}) => {
+  const [isCopied, setIsCopied] = useState(false)
+
+  const handleCopy = async () => {
+    try {
+      let textToCopy: string
+
+      if (mode === 'single' && typeof data === 'string') {
+        textToCopy = data
+      }
+      else if (mode === 'batch' && Array.isArray(data)) {
+        if (data.length === 0) return
+        textToCopy = data.map(item => item.macaddr).join('\n')
+      }
+      else {
+        return
+      }
+
+      await navigator.clipboard.writeText(textToCopy)
+      setIsCopied(true)
+      setTimeout(() => setIsCopied(false), 2000)
+    }
+    catch (err) {
+      console.error('复制失败:', err)
+    }
+  }
+
+  const isBatch = mode === 'batch'
+  const disabled = isBatch && Array.isArray(data) && data.length === 0
+
+  return (
+    <button
+      onClick={handleCopy}
+      className={`
+        flex items-center gap-1 transition-colors
+        ${isBatch
+      ? 'px-2 py-1 text-xs bg-blue-50 text-blue-600 rounded hover:bg-blue-100'
+      : 'ml-2 p-1 rounded hover:bg-gray-100'
+    }
+        ${disabled ? 'opacity-50 cursor-not-allowed' : ''}
+      `}
+      title={isBatch ? '复制所有MAC地址' : '复制MAC地址'}
+      disabled={disabled}
+    >
+      {isCopied ? (
+        <Check className="w-3 h-3 text-green-600" />
+      ) : (
+        <Copy className="w-3 h-3 text-gray-500" />
+      )}
+      {isBatch && <span>{isCopied ? '已复制' : '复制全部'}</span>}
+    </button>
+  )
+}
 
 export default function Gatewayinfo() {
   const [data, setData] = useState<GatewayInfo[]>([])
@@ -85,7 +146,7 @@ export default function Gatewayinfo() {
 
   if (loading) {
     return (
-      <div className="bg-white shadow rounded-lg p-6 overflow-hidden">
+      <div className="bg-white shadow p-6 overflow-hidden">
         <h2 className="text-lg font-semibold mb-4">网关基本信息</h2>
         <div className="text-center py-8">加载网关信息中...</div>
       </div>
@@ -94,7 +155,7 @@ export default function Gatewayinfo() {
 
   if (error) {
     return (
-      <div className="bg-white shadow rounded-lg p-6">
+      <div className="bg-white shadow p-6">
         <h2 className="text-lg font-semibold mb-4">网关基本信息</h2>
         <div className="text-center py-8 text-red-600">{error}</div>
       </div>
@@ -102,7 +163,7 @@ export default function Gatewayinfo() {
   }
 
   return (
-    <div className="flex flex-col bg-white shadow rounded-lg p-6 overflow-hidden">
+    <div className="flex flex-col bg-white p-6 overflow-hidden">
       <div className="flex gap-6">
         <div className="flex flex-3  justify-between ">
           <span className="text-lg pt-2 font-semibold mb-4">网关基本信息</span>
@@ -142,7 +203,12 @@ export default function Gatewayinfo() {
           <Table>
             <TableHeader>
               <TableRow className="bg-gray-50">
-                <TableHead className="px-4 py-2 text-left">MAC地址</TableHead>
+                <TableHead className="px-4 py-2 text-left">
+                  <div className="flex items-center">
+                    <span>MAC地址</span>
+                    <SmartCopyButton data={filteredData} mode="batch" />
+                  </div>
+                </TableHead>
                 <TableHead className="px-4 py-2 text-left">内网IP</TableHead>
                 <TableHead className="px-4 py-2 text-left">配置版本</TableHead>
                 <TableHead className="px-4 py-2 text-left">状态</TableHead>
@@ -155,14 +221,17 @@ export default function Gatewayinfo() {
                   className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}
                 >
                   <TableCell className="px-4 py-2">
-                    <button
-                      onClick={() => {
-                        router.push(`/dashboard?tab=gateway&mac=${item.macaddr}`)
-                      }}
-                      className="font-mono text-blue-600 hover:text-blue-800 hover:underline cursor-pointer"
-                    >
-                      {item.macaddr}
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => {
+                          router.push(`/dashboard?tab=gateway&mac=${item.macaddr}`)
+                        }}
+                        className="font-mono text-blue-600 hover:text-blue-800 hover:underline cursor-pointer"
+                      >
+                        {item.macaddr}
+                      </button>
+                      <SmartCopyButton data={item.macaddr} />
+                    </div>
                   </TableCell>
                   <TableCell className="px-4 py-2">{item.inner_ip}</TableCell>
                   <TableCell className="px-4 py-2">{item.setid}</TableCell>

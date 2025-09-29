@@ -5,37 +5,71 @@ import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '@
 import { Pagination } from '@/components/ui/pagination'
 import { getGatewayConfig, type GatewayConfig } from '@/actions/stats'
 import { toast } from 'sonner'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useForm } from 'react-hook-form'
+import { z } from 'zod'
+import { Button } from '@/components/ui/button'
+import { Form, FormField, FormItem, FormLabel } from '@/components/ui/form'
+import { Input } from '@/components/ui/input'
 
 function GatewayConfigContent() {
   const [data, setData] = useState<GatewayConfig[]>([])
   const [loading, setLoading] = useState(false)
-  const [macAddress, setMacAddress] = useState('')
   const searchParams = useSearchParams()
 
   // 分页状态
   const [page, setPage] = useState(1)
   const [total, setTotal] = useState(0)
 
+  // 定义表单验证规则
+  const filterSchema = z.object({
+    macaddr: z.string().optional(),
+    public: z.string().optional(),
+    city: z.string().optional(),
+    inner_ip: z.string().optional(),
+    user: z.string().optional(),
+  })
+
+  type FilterFormValues = z.infer<typeof filterSchema>
+  // 初始化表单
+  const form = useForm<FilterFormValues>({
+    resolver: zodResolver(filterSchema),
+    defaultValues: {
+      macaddr: '',
+      public: '',
+      city: '',
+      inner_ip: '',
+      user: '',
+    },
+  })
+  const { watch, handleSubmit: formHandleSubmit, setValue } = form
+  const macaddrValue = watch('macaddr')
   // 监听URL的mac参数变化
   useEffect(() => {
     const urlMac = searchParams.get('mac')
     if (urlMac) {
-      setMacAddress(urlMac)
-      setPage(1) // 重置到第一页
-      fetchData(urlMac, 1)
+      setValue('macaddr', urlMac)
+      setPage(1)
+      fetchData({ mac: urlMac }, 1)
     }
     else {
-      setMacAddress('')
-      setPage(1) // 重置到第一页
-      fetchData('', 1)
+      setValue('macaddr', '')
+      setPage(1)
+      fetchData({}, 1)
     }
-  }, [searchParams])
+  }, [searchParams, setValue])
 
-  const fetchData = async (mac: string, page: number = 1) => {
+  const fetchData = async (filters: {
+    mac?: string
+    public?: string
+    city?: string
+    user?: string
+    inner_ip?: string
+  }, page: number = 1) => {
     setLoading(true)
     try {
-      // 计算偏移量
-      const result = await getGatewayConfig(page, mac)
+      const result = await getGatewayConfig(page, filters)
+
       if (!result.success) {
         throw new Error(result.error || '查询网关配置失败')
       }
@@ -60,22 +94,44 @@ function GatewayConfigContent() {
     }
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    setPage(1) // 重置到第一页
-    fetchData(macAddress, 1)
+  const onSubmit = (data: FilterFormValues) => {
+    setPage(1)
+    const filters = {
+      mac: data.macaddr || '',
+      public: data.public || '',
+      city: data.city || '',
+      user: data.user || '',
+      inner_ip: data.inner_ip || '',
+    }
+    fetchData(filters, 1)
   }
 
   // 处理页码变化
   const handlePageChange = (page: number) => {
     setPage(page)
-    fetchData(macAddress, page)
+    const formValues = form.getValues()
+    const filters = {
+      mac: formValues.macaddr || undefined,
+      public: formValues.public || undefined,
+      city: formValues.city || undefined,
+      user: formValues.user || undefined,
+      inner_ip: formValues.inner_ip || undefined,
+    }
+    fetchData(filters, page)
   }
 
   // 处理每页显示数量变化
   const handleSizeChange = (size: number) => {
     setPage(1)
-    fetchData(macAddress, 1)
+    const formValues = form.getValues()
+    const filters = {
+      mac: formValues.macaddr || undefined,
+      public: formValues.public || undefined,
+      city: formValues.city || undefined,
+      user: formValues.user || undefined,
+      inner_ip: formValues.inner_ip || undefined,
+    }
+    fetchData(filters, 1)
   }
 
   const getStatusBadge = (value: number, trueText: string = '是', falseText: string = '否') => {
@@ -98,32 +154,65 @@ function GatewayConfigContent() {
   }
 
   return (
-    <div className="flex flex-col bg-white shadow rounded-lg p-6 overflow-hidden">
-      <div className="flex justify-between items-start mb-6">
-        <div>
-          <h2 className="text-xl font-semibold text-gray-800">网关配置状态</h2>
-          <p className="text-sm text-gray-600 mt-1">查询和管理网关设备的配置信息</p>
-        </div>
-      </div>
+    <div className="flex flex-col bg-white shadow p-6 overflow-hidden">
 
       {/* 查询表单 */}
-      <form onSubmit={handleSubmit} className="mb-6">
-        <div className="flex items-center gap-2">
-          <input
-            type="text"
-            value={macAddress}
-            onChange={e => setMacAddress(e.target.value)}
-            placeholder="输入MAC地址查询"
-            className="px-4 py-2 h-10 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          />
-          <button
-            type="submit"
-            className="ml-2 px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-          >
-            查询
-          </button>
-        </div>
-      </form>
+      <div className="rounded-lg bg-white">
+        <Form {...form}>
+          <form onSubmit={formHandleSubmit(onSubmit)} className="mb-6">
+            <div className="flex  gap-4">
+              <FormField
+                name="macaddr"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>MAC地址</FormLabel>
+                    <Input placeholder="输入MAC地址查询" {...field} />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                name="public"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>IP地址</FormLabel>
+                    <Input placeholder="输入IP地址" {...field} />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                name="user"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>线路</FormLabel>
+                    <Input placeholder="输入线路" {...field} />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                name="inner_ip"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>端口号</FormLabel>
+                    <Input placeholder="输入端口" {...field} />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                name="city"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>城市</FormLabel>
+                    <Input placeholder="输入城市" {...field} />
+                  </FormItem>
+                )}
+              />
+              <Button type="submit" className="ml-2 mt-6 px-4 py-2 bg-blue-600 hover:bg-blue-700">
+                查询
+              </Button>
+            </div>
+          </form>
+        </Form>
+      </div>
 
       {loading ? (
         <div className="text-center py-12">
@@ -149,15 +238,15 @@ function GatewayConfigContent() {
                 <TableBody>
                   {data.map((item, index) => (
                     <TableRow key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-                      <TableCell>{item.inner_ip}</TableCell>
-                      <TableCell>{item.user}</TableCell>
-                      <TableCell>{item.city}</TableCell>
-                      <TableCell>{item.edge}</TableCell>
-                      <TableCell>{item.public}</TableCell>
-                      <TableCell>
+                      <TableCell className="px-4 py-2">{item.inner_ip}</TableCell>
+                      <TableCell className="px-4 py-2">{item.user}</TableCell>
+                      <TableCell className="px-4 py-2">{item.city}</TableCell>
+                      <TableCell className="px-4 py-2">{item.edge}</TableCell>
+                      <TableCell className="px-4 py-2">{item.public}</TableCell>
+                      <TableCell className="px-4 py-2">
                         {getStatusBadge(item.ischange, '正常', '更新')}
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="px-4 py-2">
                         {getOnlineStatus(item.isonline)}
                       </TableCell>
                     </TableRow>
@@ -186,17 +275,22 @@ function GatewayConfigContent() {
           </div>
 
           {/* 分页组件 */}
-          {!macAddress && (
-            <Pagination
-              total={total}
-              page={page}
-              size={250}
-              sizeOptions={[250]}
-              onPageChange={handlePageChange}
-              onSizeChange={handleSizeChange}
-              className="mt-4"
-            />
-          )}
+          <div className="flex gap-6">
+            <div className="flex flex-3 justify-end">
+              {!macaddrValue && (
+                <Pagination
+                  total={total}
+                  page={page}
+                  size={250}
+                  sizeOptions={[250]}
+                  onPageChange={handlePageChange}
+                  onSizeChange={handleSizeChange}
+                  className="mt-4"
+                />
+              )}
+            </div>
+            <div className="flex flex-1"></div>
+          </div>
         </>
       ) : (
         <div className="text-center py-12">
@@ -211,7 +305,7 @@ function GatewayConfigContent() {
 export default function GatewayConfig() {
   return (
     <Suspense fallback={(
-      <div className="bg-white shadow rounded-lg p-6">
+      <div className="bg-white shadow p-6">
         <div className="text-center py-12">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto"></div>
           <p className="mt-4 text-gray-600">加载搜索参数...</p>

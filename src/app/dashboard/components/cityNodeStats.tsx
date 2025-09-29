@@ -15,6 +15,9 @@ export default function CityNodeStats() {
   const fetchData = async () => {
     try {
       const result = await getCityNodeCount()
+      if (!result.success) {
+        throw new Error(result.error || '查询城市节点失败')
+      }
       setData(result.data)
     }
     catch (error) {
@@ -27,7 +30,7 @@ export default function CityNodeStats() {
 
   if (loading) {
     return (
-      <div className="bg-white rounded-lg p-6 overflow-hidden">
+      <div className="bg-white p-6 overflow-hidden">
         <h2 className="text-lg font-semibold mb-4">城市节点数量分布</h2>
         <div className="text-gray-600">加载中...</div>
       </div>
@@ -35,7 +38,7 @@ export default function CityNodeStats() {
   }
 
   return (
-    <div className="flex flex-col bg-white rounded-lg p-6 overflow-hidden">
+    <div className="flex flex-col bg-white p-6 overflow-hidden">
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-lg font-semibold">城市节点数量分布</h2>
         <span className="text-sm text-gray-500">
@@ -66,7 +69,7 @@ export default function CityNodeStats() {
                   <TableCell className="px-4 py-2">{item.hash}</TableCell>
                   <TableCell className="px-4 py-2">
                     <span className="bg-gray-100 px-2 py-1 rounded text-gray-700">
-                      {item.label}
+                      {item.label || '无标签'}
                     </span>
                   </TableCell>
                   <TableCell className="px-4 py-2">{item.offset}</TableCell>

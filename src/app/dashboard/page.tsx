@@ -88,7 +88,7 @@ function DashboardContent() {
         </div>
       </nav>
 
-      <div className="flex flex-3 overflow-hidden px-4 sm:px-6 lg:px-8 py-8">
+      <div className="flex flex-3 overflow-hidden">
         <div className="border-b border-gray-200 mb-6">
           <nav className="flex  flex-col w-64 -mb-px  space-x-8">
             {tabs.map(tab => (
@@ -107,7 +107,7 @@ function DashboardContent() {
           </nav>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 flex-auto">
+        <div className="grid grid-cols-1 gap-6 border flex-auto">
           {activeTab === 'gatewayInfo' && <Gatewayinfo />}
           {activeTab === 'gateway' && <GatewayConfig />}
           {activeTab === 'city' && <CityNodeStats />}

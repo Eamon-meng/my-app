@@ -10,7 +10,6 @@ import Settings from './components/settings'
 import Edge from './components/edge'
 import { LogOut } from 'lucide-react'
 import { logout } from '@/actions/auth'
-import { toast } from 'sonner'
 
 const tabs = [
   { id: 'gatewayInfo', label: '网关信息' },

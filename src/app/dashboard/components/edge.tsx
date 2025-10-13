@@ -28,8 +28,9 @@ export default function Edge() {
   const [error, setError] = useState<string | null>(null)
 
   // 分页状态
-  const [page, setPage] = useState(1)
-  const [total, setTotal] = useState(0)
+  const [currentPage, setCurrentPage] = useState(1)
+  const [itemsPerPage, setItemsPerPage] = useState(100) // 默认100条
+  const [totalItems, setTotalItems] = useState(0)
 
   // 初始化表单
   const form = useForm<FilterFormValues>({
@@ -43,8 +44,8 @@ export default function Edge() {
   })
 
   useEffect(() => {
-    fetchData({}, page)
-  }, [page])
+    fetchData({}, currentPage)
+  }, [currentPage, itemsPerPage])
 
   const fetchData = async (val: {
     macaddr?: string
@@ -56,7 +57,6 @@ export default function Edge() {
       setError(null)
       setLoading(true)
       const result = await getEdgeNodes(val, page)
-
       const validatedData = (result.data).map(item => ({
         id: item.id,
         macaddr: item.macaddr || '',
@@ -70,7 +70,7 @@ export default function Edge() {
       }))
 
       setData(validatedData)
-      setTotal(result.totalCount || 0)
+      setTotalItems(result.totalCount || 0)
     }
     catch (error) {
       console.error('Failed to fetch edge nodes:', error)
@@ -82,7 +82,7 @@ export default function Edge() {
   }
 
   const onSubmit = async (values: FilterFormValues) => {
-    setPage(1)
+    setCurrentPage(1)
     const filters = {
       macaddr: values.macaddr || undefined,
       public: values.public || undefined,
@@ -164,7 +164,7 @@ export default function Edge() {
 
   // 处理页码变化
   const handlePageChange = (page: number) => {
-    setPage(page)
+    setCurrentPage(page)
     const formValues = form.getValues()
     const filters = {
       macaddr: formValues.macaddr || '',
@@ -177,7 +177,8 @@ export default function Edge() {
 
   // 处理每页显示数量变化
   const handleSizeChange = (size: number) => {
-    setPage(1)
+    setItemsPerPage(size)
+    setCurrentPage(1)
     const formValues = form.getValues()
     const filters = {
       macaddr: formValues.macaddr || '',
@@ -329,10 +330,9 @@ export default function Edge() {
 
           {/* 分页 */}
           <Pagination
-            total={total}
-            page={page}
-            size={250}
-            sizeOptions={[250]}
+            page={currentPage}
+            size={itemsPerPage}
+            total={totalItems}
             onPageChange={handlePageChange}
             onSizeChange={handleSizeChange}
             className="mt-4"

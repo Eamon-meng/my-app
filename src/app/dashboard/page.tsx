@@ -4,6 +4,7 @@ import { useState, useEffect, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Gatewayinfo from './components/gatewayinfo'
 import GatewayConfig from './components/gatewayConfig'
+import GatewayConfigs from './components/gatewayConfigs'
 import CityNodeStats from './components/cityNodeStats'
 import AllocationStatus from './components/allocationStatus'
 import Settings from './components/settings'
@@ -14,6 +15,7 @@ import { logout } from '@/actions/auth'
 const tabs = [
   { id: 'gatewayInfo', label: '网关信息' },
   { id: 'gateway', label: '网关配置' },
+  { id: 'gateways', label: '网关查询' },
   { id: 'city', label: '城市信息' },
   { id: 'allocation', label: '分配状态' },
   { id: 'edge', label: '节点信息' },
@@ -109,6 +111,7 @@ function DashboardContent() {
         <div className="grid grid-cols-1 gap-6 border flex-auto">
           {activeTab === 'gatewayInfo' && <Gatewayinfo />}
           {activeTab === 'gateway' && <GatewayConfig />}
+          {activeTab === 'gateways' && <GatewayConfigs />}
           {activeTab === 'city' && <CityNodeStats />}
           {activeTab === 'allocation' && <AllocationStatus detailed />}
           {activeTab === 'edge' && <Edge />}

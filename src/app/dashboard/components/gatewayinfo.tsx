@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
 import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '@/components/ui/table'
 import { Form, FormField } from '@/components/ui/form'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -82,7 +81,6 @@ export default function Gatewayinfo() {
   const [filteredData, setFilteredData] = useState<GatewayInfo[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const router = useRouter()
 
   const form = useForm<FilterSchema>({
     resolver: zodResolver(filterSchema),
@@ -222,14 +220,14 @@ export default function Gatewayinfo() {
                 >
                   <TableCell className="px-4 py-2">
                     <div className="flex items-center gap-2">
-                      <button
+                      {/* <button
                         onClick={() => {
                           router.push(`/dashboard?tab=gateway&mac=${item.macaddr}`)
                         }}
                         className="font-mono text-blue-600 hover:text-blue-800 hover:underline cursor-pointer"
-                      >
-                        {item.macaddr}
-                      </button>
+                      > */}
+                      {item.macaddr}
+                      {/* </button> */}
                       <SmartCopyButton data={item.macaddr} />
                     </div>
                   </TableCell>

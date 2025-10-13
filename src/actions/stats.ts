@@ -220,31 +220,17 @@ export type Edge = {
 }
 
 // 获取节点信息
-export async function getEdgeNodes(props?: {
+export async function getEdgeNodes(page: number, size: number, props?: {
   macaddr?: string
   public?: string
   city?: string
   isp?: string
 },
-page: number = 1) {
+) {
   try {
-    const size = 250
     const offset = Math.max(0, (page - 1)) * size
-    // 构建查询条件
-    let whereCondition = eq(edge.active, 1)
+    const limit = Math.min(100, Math.max(10, size))
 
-    if (props?.macaddr) {
-      whereCondition = sql`${whereCondition} AND ${edge.macaddr} = ${props.macaddr}`
-    }
-    if (props?.public) {
-      whereCondition = sql`${whereCondition} AND ${edge.public} LIKE ${`%${props.public}%`}`
-    }
-    if (props?.city) {
-      whereCondition = sql`${whereCondition} AND ${cityhash.city} LIKE ${`%${props.city}%`}`
-    }
-    if (props?.isp) {
-      whereCondition = sql`${whereCondition} AND ${edge.isp} LIKE ${`%${props.isp}%`}`
-    }
     const [total, data] = await Promise.all([
       drizzle.$count(edge, eq(edge.active, 1)),
       drizzle
@@ -264,14 +250,15 @@ page: number = 1) {
         .where(eq(edge.active, 1))
         .orderBy(edge.id)
         .offset(offset)
-        .limit(size),
+        .limit(limit),
 
     ])
 
     return {
-      success: true,
       data,
       totalCount: total,
+      currentPage: Math.floor(offset / limit) + 1,
+      totalPages: Math.ceil(total / limit),
     }
   }
   catch (error) {

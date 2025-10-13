@@ -44,7 +44,7 @@ export default function Edge() {
   })
 
   useEffect(() => {
-    fetchData({}, currentPage)
+    fetchData({})
   }, [currentPage, itemsPerPage])
 
   const fetchData = async (val: {
@@ -52,11 +52,14 @@ export default function Edge() {
     public?: string
     city?: string
     isp?: string
-  }, page: number = 1) => {
+  }) => {
     try {
       setError(null)
       setLoading(true)
-      const result = await getEdgeNodes(val, page)
+
+      // 计算偏移量
+      const offset = (currentPage - 1) * itemsPerPage
+      const result = await getEdgeNodes(offset, itemsPerPage, val)
       const validatedData = (result.data).map(item => ({
         id: item.id,
         macaddr: item.macaddr || '',
@@ -90,7 +93,7 @@ export default function Edge() {
       isp: values.isp || undefined,
     }
 
-    fetchData(filters, 1)
+    fetchData(filters)
   }
 
   // 多IP节点格式化
@@ -172,7 +175,7 @@ export default function Edge() {
       city: formValues.city || '',
       isp: formValues.isp || '',
     }
-    fetchData(filters, page)
+    fetchData(filters)
   }
 
   // 处理每页显示数量变化
@@ -186,7 +189,7 @@ export default function Edge() {
       city: formValues.city || '',
       isp: formValues.isp || '',
     }
-    fetchData(filters, 1)
+    fetchData(filters)
   }
 
   if (loading) return (
@@ -201,7 +204,7 @@ export default function Edge() {
       <h2 className="text-xl font-semibold text-gray-800 mb-4">节点列表</h2>
       <div className="text-center py-8 text-red-600">{error}</div>
       <button
-        onClick={() => fetchData({}, 1)}
+        onClick={() => fetchData({})}
         className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition-colors mx-auto block"
       >
         重试

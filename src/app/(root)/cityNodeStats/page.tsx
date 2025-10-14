@@ -30,7 +30,7 @@ export default function CityNodeStats() {
 
   if (loading) {
     return (
-      <div className="bg-white p-6 overflow-hidden">
+      <div className="bg-white p-6 w-full overflow-hidden">
         <h2 className="text-lg font-semibold mb-4">城市节点数量分布</h2>
         <div className="text-gray-600">加载中...</div>
       </div>
@@ -38,7 +38,7 @@ export default function CityNodeStats() {
   }
 
   return (
-    <div className="flex flex-col bg-white p-6 overflow-hidden">
+    <div className="flex flex-col w-full bg-white p-6 overflow-hidden">
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-lg font-semibold">城市节点数量分布</h2>
         <span className="text-sm text-gray-500">

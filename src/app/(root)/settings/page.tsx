@@ -123,8 +123,8 @@ export default function Settings() {
   )
 
   return (
-    <div className="bg-white p-4 md:p-8">
-      <div className="max-w-6xl mx-auto">
+    <div className="bg-white p-6 flex w-full">
+      <div className="flex flex-col w-full">
         <div className="flex justify-between items-center mb-6">
           <h1 className="text-3xl font-bold">用户管理</h1>
           <Button onClick={() => setIsCreateMode(!isCreateMode)}>

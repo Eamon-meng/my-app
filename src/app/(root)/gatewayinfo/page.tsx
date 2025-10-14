@@ -144,7 +144,7 @@ export default function Gatewayinfo() {
 
   if (loading) {
     return (
-      <div className="bg-white shadow p-6 overflow-hidden">
+      <div className="bg-white w-full shadow p-6 overflow-hidden">
         <h2 className="text-lg font-semibold mb-4">网关基本信息</h2>
         <div className="text-center py-8">加载网关信息中...</div>
       </div>
@@ -153,7 +153,7 @@ export default function Gatewayinfo() {
 
   if (error) {
     return (
-      <div className="bg-white shadow p-6">
+      <div className="bg-white w-full shadow p-6">
         <h2 className="text-lg font-semibold mb-4">网关基本信息</h2>
         <div className="text-center py-8 text-red-600">{error}</div>
       </div>
@@ -161,7 +161,7 @@ export default function Gatewayinfo() {
   }
 
   return (
-    <div className="flex flex-col bg-white p-6 overflow-hidden">
+    <div className="flex flex-col w-full bg-white p-6 overflow-hidden">
       <div className="flex gap-6">
         <div className="flex flex-3  justify-between ">
           <span className="text-lg pt-2 font-semibold mb-4">网关基本信息</span>
@@ -220,14 +220,7 @@ export default function Gatewayinfo() {
                 >
                   <TableCell className="px-4 py-2">
                     <div className="flex items-center gap-2">
-                      {/* <button
-                        onClick={() => {
-                          router.push(`/dashboard?tab=gateway&mac=${item.macaddr}`)
-                        }}
-                        className="font-mono text-blue-600 hover:text-blue-800 hover:underline cursor-pointer"
-                      > */}
                       {item.macaddr}
-                      {/* </button> */}
                       <SmartCopyButton data={item.macaddr} />
                     </div>
                   </TableCell>

@@ -26,7 +26,7 @@ export async function middleware(request: NextRequest) {
 
   // 给没有页面的路径添加跳转页面
   if (request.nextUrl.pathname === '/') {
-    return NextResponse.redirect(new URL('/dashboard', request.url))
+    return NextResponse.redirect(new URL('/gatewayinfo', request.url))
   }
 
   return NextResponse.next()

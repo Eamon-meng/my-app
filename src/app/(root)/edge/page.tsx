@@ -166,14 +166,14 @@ export default function Edge() {
   }, [])
 
   if (loading) return (
-    <div className="bg-white shadow p-6">
+    <div className="bg-white w-full shadow p-6">
       <h2 className="text-xl font-semibold text-gray-800 mb-4">节点列表</h2>
       <div className="text-center py-8">加载节点数据中...</div>
     </div>
   )
 
   if (error) return (
-    <div className="bg-white shadow p-6">
+    <div className="bg-white w-full shadow p-6">
       <h2 className="text-xl font-semibold text-gray-800 mb-4">节点列表</h2>
       <div className="text-center py-8 text-red-600">{error}</div>
       <button
@@ -250,7 +250,7 @@ export default function Edge() {
       </div>
 
       {data.length === 0 ? (
-        <div className="text-center py-12">
+        <div className="text-center w-full py-12">
           <div className="text-gray-400 text-4xl mb-4">📋</div>
           <p className="text-gray-600">暂无节点数据</p>
         </div>

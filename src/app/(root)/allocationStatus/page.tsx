@@ -139,7 +139,7 @@ export default function AllocationStatus({ detailed = false }: { detailed?: bool
   if (error) return <ErrorCard title="节点分配状态" error={error} onRetry={fetchData} />
 
   return (
-    <div className="flex flex-col bg-white shadow p-6 overflow-hidden">
+    <div className="flex flex-col w-full bg-white shadow p-6 overflow-hidden">
       <h2 className="text-lg font-semibold mb-4">节点分配状态</h2>
 
       <div className="mb-4 flex flex-wrap items-center gap-3">

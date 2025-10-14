@@ -8,16 +8,16 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
-import { Form, FormField, FormItem, FormLabel } from '@/components/ui/form'
+import { Form, FormControl, FormField, FormItem, FormLabel } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 
 // 定义表单验证规则
 const filterSchema = z.object({
-  macaddr: z.string().optional(),
-  public: z.string().optional(),
-  city: z.string().optional(),
-  isp: z.string().optional(),
+  macaddr: z.string(),
+  public: z.string(),
+  city: z.string(),
+  isp: z.string(),
 })
 
 type FilterFormValues = z.infer<typeof filterSchema>
@@ -28,9 +28,9 @@ export default function Edge() {
   const [error, setError] = useState<string | null>(null)
 
   // 分页状态
-  const [currentPage, setCurrentPage] = useState(1)
-  const [itemsPerPage, setItemsPerPage] = useState(100) // 默认100条
-  const [totalItems, setTotalItems] = useState(0)
+  const [page, setPage] = useState(1)
+  const [size, setSize] = useState(100)
+  const [total, setTotal] = useState(0)
 
   // 初始化表单
   const form = useForm<FilterFormValues>({
@@ -43,57 +43,53 @@ export default function Edge() {
     },
   })
 
-  useEffect(() => {
-    fetchData({})
-  }, [currentPage, itemsPerPage])
+  const fetchData = async (page: number, size: number) => {
+    const filters = form.getValues()
 
-  const fetchData = async (val: {
-    macaddr?: string
-    public?: string
-    city?: string
-    isp?: string
-  }) => {
+    setLoading(true)
     try {
+      const result = await getEdgeNodes(page, size, filters)
+      if (!result.success) {
+        throw new Error(result.error)
+      }
+
+      const data = result.data
+      console.log(data)
+      setData(data.items)
+      setTotal(data.total)
+      setPage(data.page)
+      setSize(data.size)
+
       setError(null)
-      setLoading(true)
-
-      // 计算偏移量
-      const offset = (currentPage - 1) * itemsPerPage
-      const result = await getEdgeNodes(offset, itemsPerPage, val)
-      const validatedData = (result.data).map(item => ({
-        id: item.id,
-        macaddr: item.macaddr || '',
-        city: item.city || '',
-        public: item.public || '',
-        isp: item.isp || '',
-        single: item.single,
-        sole: item.sole,
-        arch: item.arch,
-        online: item.online,
-      }))
-
-      setData(validatedData)
-      setTotalItems(result.totalCount || 0)
     }
     catch (error) {
-      console.error('Failed to fetch edge nodes:', error)
-      setError(error instanceof Error ? error.message : '获取边缘节点数据失败')
+      setError('获取边缘节点数据失败' + (error instanceof Error ? `: ${error.message}` : ''))
     }
     finally {
       setLoading(false)
     }
   }
 
-  const onSubmit = async (values: FilterFormValues) => {
-    setCurrentPage(1)
-    const filters = {
-      macaddr: values.macaddr || undefined,
-      public: values.public || undefined,
-      city: values.city || undefined,
-      isp: values.isp || undefined,
-    }
+  const onSubmit = () => {
+    fetchData(page, size)
+  }
 
-    fetchData(filters)
+  const onReset = () => {
+    form.reset()
+    fetchData(page, size)
+  }
+
+  // 处理页码变化
+  const handlePageChange = (page: number) => {
+    setPage(page)
+    fetchData(page, size)
+  }
+
+  // 处理每页显示数量变化
+  const handleSizeChange = (size: number) => {
+    setPage(1)
+    setSize(size)
+    fetchData(1, size)
   }
 
   // 多IP节点格式化
@@ -165,32 +161,9 @@ export default function Edge() {
     return `${Math.floor(seconds / 86400)}天`
   }
 
-  // 处理页码变化
-  const handlePageChange = (page: number) => {
-    setCurrentPage(page)
-    const formValues = form.getValues()
-    const filters = {
-      macaddr: formValues.macaddr || '',
-      public: formValues.public || '',
-      city: formValues.city || '',
-      isp: formValues.isp || '',
-    }
-    fetchData(filters)
-  }
-
-  // 处理每页显示数量变化
-  const handleSizeChange = (size: number) => {
-    setItemsPerPage(size)
-    setCurrentPage(1)
-    const formValues = form.getValues()
-    const filters = {
-      macaddr: formValues.macaddr || '',
-      public: formValues.public || '',
-      city: formValues.city || '',
-      isp: formValues.isp || '',
-    }
-    fetchData(filters)
-  }
+  useEffect(() => {
+    fetchData(page, size)
+  }, [])
 
   if (loading) return (
     <div className="bg-white shadow p-6">
@@ -204,7 +177,7 @@ export default function Edge() {
       <h2 className="text-xl font-semibold text-gray-800 mb-4">节点列表</h2>
       <div className="text-center py-8 text-red-600">{error}</div>
       <button
-        onClick={() => fetchData({})}
+        onClick={() => fetchData(page, size)}
         className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition-colors mx-auto block"
       >
         重试
@@ -220,11 +193,14 @@ export default function Edge() {
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <div className="flex  gap-4">
               <FormField
+                control={form.control}
                 name="macaddr"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>MAC地址</FormLabel>
-                    <Input placeholder="输入MAC地址" {...field} />
+                    <FormControl>
+                      <Input placeholder="输入MAC地址" {...field} />
+                    </FormControl>
                   </FormItem>
                 )}
               />
@@ -233,7 +209,9 @@ export default function Edge() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>公网IP</FormLabel>
-                    <Input placeholder="输入公网IP" {...field} />
+                    <FormControl>
+                      <Input placeholder="输入公网IP" {...field} />
+                    </FormControl>
                   </FormItem>
                 )}
               />
@@ -242,7 +220,9 @@ export default function Edge() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>城市</FormLabel>
-                    <Input placeholder="输入城市名称" {...field} />
+                    <FormControl>
+                      <Input placeholder="输入城市名称" {...field} />
+                    </FormControl>
                   </FormItem>
                 )}
               />
@@ -252,14 +232,16 @@ export default function Edge() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>运营商</FormLabel>
-                    <Input placeholder="输入运营商" {...field} />
+                    <FormControl>
+                      <Input placeholder="输入运营商" {...field} />
+                    </FormControl>
                   </FormItem>
                 )}
               />
               <Button type="submit" className="mt-5 py-2 bg-blue-600 hover:bg-blue-700">
                 查询
               </Button>
-              <Button type="button" variant="outline" className="mt-5 py-2" onClick={() => form.reset()}>
+              <Button type="button" variant="outline" className="mt-5 py-2" onClick={onReset}>
                 重置
               </Button>
             </div>
@@ -333,12 +315,11 @@ export default function Edge() {
 
           {/* 分页 */}
           <Pagination
-            page={currentPage}
-            size={itemsPerPage}
-            total={totalItems}
+            page={page}
+            size={size}
+            total={total}
             onPageChange={handlePageChange}
             onSizeChange={handleSizeChange}
-            className="mt-4"
           />
         </>
       )}

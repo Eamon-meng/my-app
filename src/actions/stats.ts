@@ -1,7 +1,7 @@
 'use server'
 
 import { Page, Res } from '@/lib/api'
-import drizzle, { change, cityhash, count, desc, edge, eq, gateway, is, sql, token } from '@/lib/drizzle'
+import drizzle, { and, change, cityhash, count, desc, edge, eq, gateway, is, sql, token } from '@/lib/drizzle'
 
 export type AllocationStatus = {
   city: string
@@ -134,7 +134,13 @@ export async function getGatewayConfig(page?: number, filters?: {
         .from(gateway)
         .leftJoin(cityhash, eq(cityhash.hash, gateway.cityhash))
         .leftJoin(edge, eq(edge.macaddr, gateway.edge))
-        .where(filters?.mac ? eq(gateway.macaddr, filters?.mac) : undefined)
+        .where(filters ? and(
+          filters.mac ? eq(gateway.macaddr, filters.mac) : undefined,
+          filters.public ? eq(edge.public, filters.public) : undefined,
+          filters.city ? eq(cityhash.city, filters.city) : undefined,
+          filters.user ? eq(gateway.user, filters.user) : undefined,
+          filters.inner_ip ? eq(gateway.network, filters.inner_ip) : undefined,
+        ) : undefined)
         .orderBy(sql`inet_aton(gateway.inner_ip)`)
         .offset((page - 1) * 250)
         .limit(250),
@@ -210,7 +216,7 @@ export async function getCityNodeCount() {
 export type Edge = {
   id: number
   macaddr: string
-  city: string
+  city: string | null
   public: string
   isp: string
   single: number | boolean
@@ -220,19 +226,49 @@ export type Edge = {
 }
 
 // 获取节点信息
-export async function getEdgeNodes(page: number, size: number, props?: {
+export async function getEdgeNodes(page: number, size: number, filters?: {
   macaddr?: string
   public?: string
   city?: string
   isp?: string
-},
-) {
+}): Promise<Res<Page<Edge>>> {
   try {
-    const offset = Math.max(0, (page - 1)) * size
-    const limit = Math.min(100, Math.max(10, size))
+    page = Math.max(1, page)
+    size = Math.min(100, Math.max(10, size))
 
-    const [total, data] = await Promise.all([
-      drizzle.$count(edge, eq(edge.active, 1)),
+    const condition = and(
+      eq(edge.active, 1),
+      filters?.macaddr ? eq(edge.macaddr, filters.macaddr) : undefined,
+      filters?.public ? eq(edge.public, filters.public) : undefined,
+      filters?.city ? eq(cityhash.city, filters.city) : undefined,
+      filters?.isp ? eq(edge.isp, filters.isp) : undefined,
+    )
+
+    console.log(drizzle
+      .select({
+        id: edge.id,
+        macaddr: edge.macaddr,
+        city: cityhash.city,
+        public: edge.public,
+        isp: edge.isp,
+        single: edge.single,
+        sole: edge.sole,
+        arch: edge.arch,
+        online: edge.online,
+      })
+      .from(edge)
+      .leftJoin(cityhash, eq(cityhash.id, edge.cityId))
+      .where(condition)
+      .orderBy(edge.id)
+      .offset(page * size - size)
+      .limit(size).toSQL().sql)
+
+    const [total, items] = await Promise.all([
+      drizzle
+        .select({ value: count() })
+        .from(edge)
+        .leftJoin(cityhash, eq(cityhash.id, edge.cityId))
+        .where(condition),
       drizzle
         .select({
           id: edge.id,
@@ -247,25 +283,26 @@ export async function getEdgeNodes(page: number, size: number, props?: {
         })
         .from(edge)
         .leftJoin(cityhash, eq(cityhash.id, edge.cityId))
-        .where(eq(edge.active, 1))
+        .where(condition)
         .orderBy(edge.id)
-        .offset(offset)
-        .limit(limit),
-
+        .offset(page * size - size)
+        .limit(size),
     ])
 
     return {
-      data,
-      totalCount: total,
-      currentPage: Math.floor(offset / limit) + 1,
-      totalPages: Math.ceil(total / limit),
+      success: true,
+      data: {
+        total: total[0].value,
+        page,
+        size,
+        items,
+      },
     }
   }
   catch (error) {
     console.error('Edge nodes query error:', error)
     return {
       success: false,
-      data: [],
       error: '查询边缘节点失败',
     }
   }

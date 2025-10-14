@@ -12,6 +12,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Button } from '@/components/ui/button'
 import { ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react'
+import { Page } from '@/components/page'
 
 const filterSchema = z.object({
   timeFilter: z.string(),
@@ -139,9 +140,8 @@ export default function AllocationStatus({ detailed = false }: { detailed?: bool
   if (error) return <ErrorCard title="节点分配状态" error={error} onRetry={fetchData} />
 
   return (
-    <div className="flex flex-col w-full bg-white shadow p-6 overflow-hidden">
-      <h2 className="text-lg font-semibold mb-4">节点分配状态</h2>
-
+    <Page>
+      <h2 className="flex-none text-lg font-semibold mb-4">节点分配状态</h2>
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex items-center gap-4">
@@ -173,69 +173,48 @@ export default function AllocationStatus({ detailed = false }: { detailed?: bool
         </Form>
       </div>
 
-      <div className="flex gap-6 overflow-hidden">
-        <div className="flex w-full">
-          <Table>
-            <TableHeader>
-              <TableRow className="bg-gray-50">
-                <TableHead
-                  className="px-4 py-2 text-left cursor-pointer hover:bg-blue-50 transition-colors"
-                  onClick={() => handleSort('city')}
-                >
-                  <div className="flex items-center gap-2">
-                    <span>城市</span>
-                    {renderSortIcon('city')}
-                  </div>
-                </TableHead>
-                <TableHead
-                  className="px-4 py-2 text-left cursor-pointer hover:bg-blue-50 transition-colors"
-                  onClick={() => handleSort('count')}
-                >
-                  <div className="flex items-center gap-2">
-                    <span>可用IP量</span>
-                    {renderSortIcon('count')}
-                  </div>
-                </TableHead>
-                <TableHead
-                  className="px-4 py-2 text-left cursor-pointer hover:bg-blue-50 transition-colors"
-                  onClick={() => handleSort('assigned')}
-                >
-                  <div className="flex items-center gap-2">
-                    <span>分配IP量</span>
-                    {renderSortIcon('assigned')}
-                  </div>
-                </TableHead>
-                <TableHead
-                  className="px-4 py-2 text-left cursor-pointer hover:bg-blue-50 transition-colors"
-                  onClick={() => handleSort('overage')}
-                >
-                  <div className="flex items-center gap-2">
-                    <span>超额量</span>
-                    {renderSortIcon('overage')}
-                  </div>
-                </TableHead>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>城市</TableHead>
+            <TableHead onClick={() => handleSort('count')}>
+              <div className="flex items-center gap-2">
+                <span>可用IP量</span>
+                {renderSortIcon('count')}
+              </div>
+            </TableHead>
+            <TableHead onClick={() => handleSort('assigned')}>
+              <div className="flex items-center gap-2">
+                <span>分配IP量</span>
+                {renderSortIcon('assigned')}
+              </div>
+            </TableHead>
+            <TableHead onClick={() => handleSort('overage')}>
+              <div className="flex items-center gap-2">
+                <span>超额量</span>
+                {renderSortIcon('overage')}
+              </div>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {sortedData.map((item, index) => {
+            const overage = calculateOverage(Number(item.assigned), Number(item.count))
+            return (
+              <TableRow key={index}>
+                <TableCell>{item.city}</TableCell>
+                <TableCell>{item.count}</TableCell>
+                <TableCell>{item.assigned}</TableCell>
+                <TableCell>
+                  <span className={overage > 0 ? 'text-red-600 font-medium' : ''}>
+                    {overage}
+                  </span>
+                </TableCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {sortedData.map((item, index) => {
-                const overage = calculateOverage(Number(item.assigned), Number(item.count))
-                return (
-                  <TableRow key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-                    <TableCell className="px-4 py-2">{item.city}</TableCell>
-                    <TableCell className="px-4 py-2">{item.count}</TableCell>
-                    <TableCell className="px-4 py-2">{item.assigned}</TableCell>
-                    <TableCell className="px-4 py-2">
-                      <span className={overage > 0 ? 'text-red-600 font-medium' : ''}>
-                        {overage}
-                      </span>
-                    </TableCell>
-                  </TableRow>
-                )
-              })}
-            </TableBody>
-          </Table>
-        </div>
-      </div>
-    </div>
+            )
+          })}
+        </TableBody>
+      </Table>
+    </Page>
   )
 }

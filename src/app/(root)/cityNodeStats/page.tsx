@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '@/components/ui/table'
 import { getCityNodeCount, type CityNode } from '@/actions/stats'
+import { Page } from '@/components/page'
 
 export default function CityNodeStats() {
   const [data, setData] = useState<CityNode[]>([])
@@ -38,7 +39,7 @@ export default function CityNodeStats() {
   }
 
   return (
-    <div className="flex flex-col w-full bg-white p-6 overflow-hidden">
+    <Page>
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-lg font-semibold">城市节点数量分布</h2>
         <span className="text-sm text-gray-500">
@@ -46,39 +47,28 @@ export default function CityNodeStats() {
         </span>
       </div>
 
-      <div className="flex overflow-hidden ">
-        <div className="flex w-full">
-          <Table>
-            <TableHeader>
-              <TableRow className="bg-gray-50">
-                <TableHead className="px-4 py-2 text-left font-medium text-gray-600">城市</TableHead>
-                <TableHead className="px-4 py-2 text-left font-medium text-gray-600">节点数量</TableHead>
-                <TableHead className="px-4 py-2 text-left font-medium text-gray-600">Hash</TableHead>
-                <TableHead className="px-4 py-2 text-left font-medium text-gray-600">标签</TableHead>
-                <TableHead className="px-4 py-2 text-left font-medium text-gray-600">轮换顺位</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {data.map((item, index) => (
-                <TableRow
-                  key={index}
-                  className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}
-                >
-                  <TableCell className="px-4 py-2">{item.city}</TableCell>
-                  <TableCell className="px-4 py-2">{item.count}</TableCell>
-                  <TableCell className="px-4 py-2">{item.hash}</TableCell>
-                  <TableCell className="px-4 py-2">
-                    <span className="bg-gray-100 px-2 py-1 rounded text-gray-700">
-                      {item.label || '无标签'}
-                    </span>
-                  </TableCell>
-                  <TableCell className="px-4 py-2">{item.offset}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      </div>
-    </div>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>城市</TableHead>
+            <TableHead>节点数量</TableHead>
+            <TableHead>Hash</TableHead>
+            <TableHead>标签</TableHead>
+            <TableHead>轮换顺位</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {data.map((item, index) => (
+            <TableRow key={index}>
+              <TableCell>{item.city}</TableCell>
+              <TableCell>{item.count}</TableCell>
+              <TableCell>{item.hash}</TableCell>
+              <TableCell>{item.label}</TableCell>
+              <TableCell>{item.offset}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </Page>
   )
 }

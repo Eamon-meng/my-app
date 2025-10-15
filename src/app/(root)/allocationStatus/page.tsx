@@ -11,7 +11,7 @@ import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Button } from '@/components/ui/button'
-import { ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react'
+import { ArrowUpDownIcon, ArrowUpIcon, ArrowDownIcon } from 'lucide-react'
 import { Page } from '@/components/page'
 
 const filterSchema = z.object({
@@ -125,11 +125,11 @@ export default function AllocationStatus({ detailed = false }: { detailed?: bool
   // 6. 渲染排序图标，然后集成到ui里
   const renderSortIcon = (key: SortKey) => {
     if (sortKey !== key) {
-      return <ArrowUpDown className="h-4 w-4 text-gray-400" />
+      return <ArrowUpDownIcon className="h-4 w-4 text-gray-400" />
     }
     return sortDirection === 'asc'
-      ? <ArrowUp className="h-4 w-4 text-blue-600" />
-      : <ArrowDown className="h-4 w-4 text-blue-600" />
+      ? <ArrowUpIcon className="h-4 w-4 text-blue-600" />
+      : <ArrowDownIcon className="h-4 w-4 text-blue-600" />
   }
 
   const onSubmit = (data: FilterSchema) => {

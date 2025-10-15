@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
-import { Lock, User } from 'lucide-react'
+import { LockIcon, UserIcon } from 'lucide-react'
 import { useAuthStore } from '@/store/auth'
 import { toast, Toaster } from 'sonner'
 import { login } from '@/actions/auth'
@@ -75,7 +75,7 @@ export default function LoginPage() {
                       <FormLabel>账号</FormLabel>
                       <FormControl>
                         <div className="relative">
-                          <User className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                          <UserIcon className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
                           <Input
                             placeholder="请输入您的账号"
                             className="pl-8"
@@ -95,7 +95,7 @@ export default function LoginPage() {
                       <FormLabel>密码</FormLabel>
                       <FormControl>
                         <div className="relative">
-                          <Lock className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                          <LockIcon className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
                           <Input type="password" placeholder="请输入密码" className="pl-8" {...field} />
                         </div>
                       </FormControl>

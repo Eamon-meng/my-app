@@ -9,6 +9,7 @@ import { z } from 'zod'
 import { Button } from '@/components/ui/button'
 import { Form, FormField, FormItem, FormLabel } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
+import { Page } from '@/components/page'
 
 function GatewayConfigContent() {
   const [data, setData] = useState<GatewayConfig[]>([])
@@ -322,202 +323,161 @@ function GatewayConfigContent() {
     }
     await fetchData(filters, 1)
   }
+
   return (
-    <div className="flex flex-col bg-white shadow p-6 overflow-hidden">
+    <Page>
       {/* 查询表单 */}
-      <div className="flex gap-6">
-        <div className="flex flex-3 rounded-lg bg-white">
-          <Form {...form}>
-            <form onSubmit={formHandleSubmit(onSubmit)}>
-              <div className="flex gap-4">
-                <FormField
-                  name="macaddr"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>MAC地址</FormLabel>
-                      <Input placeholder="输入MAC地址" {...field} />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  name="public"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>IP地址</FormLabel>
-                      <Input placeholder="输入IP地址" {...field} />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  name="user"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>线路</FormLabel>
-                      <Input placeholder="输入线路" {...field} />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  name="inner_ip"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>端口号</FormLabel>
-                      <Input placeholder="输入端口" {...field} />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  name="city"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>城市</FormLabel>
-                      <Input placeholder="输入城市" {...field} />
-                    </FormItem>
-                  )}
-                />
-                <Button type="submit" className="ml-2 mt-6 px-4 py-2 bg-blue-600 hover:bg-blue-700">
-                  查询
-                </Button>
-              </div>
-            </form>
-          </Form>
+      <Form {...form}>
+        <form onSubmit={formHandleSubmit(onSubmit)} className="flex gap-3">
+          <FormField
+            name="macaddr"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>MAC地址</FormLabel>
+                <Input placeholder="输入MAC地址" {...field} />
+              </FormItem>
+            )}
+          />
+          <FormField
+            name="public"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>IP地址</FormLabel>
+                <Input placeholder="输入IP地址" {...field} />
+              </FormItem>
+            )}
+          />
+          <FormField
+            name="user"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>线路</FormLabel>
+                <Input placeholder="输入线路" {...field} />
+              </FormItem>
+            )}
+          />
+          <FormField
+            name="inner_ip"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>端口号</FormLabel>
+                <Input placeholder="输入端口" {...field} />
+              </FormItem>
+            )}
+          />
+          <FormField
+            name="city"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>城市</FormLabel>
+                <Input placeholder="输入城市" {...field} />
+              </FormItem>
+            )}
+          />
+          <Button type="submit" className="ml-2 mt-6 px-4 py-2 bg-blue-600 hover:bg-blue-700">
+            查询
+          </Button>
+          <Button type="button" variant="outline" className="ml-2 mt-6 px-4 py-2" onClick={() => form.reset()}>
+            重置
+          </Button>
+        </form>
+      </Form>
+      <div className="flex gap-6 p-2 items-center justify-between text-sm">
+        <div className="flex gap-2">
+          <div className="flex items-center gap-2">
+            <div className="w-3 h-3 bg-blue-100 border border-blue-300 rounded"></div>
+            <span className="text-xs font-medium">蓝色：在用</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-3 h-3 bg-green-100 border border-green-300 rounded"></div>
+            <span className="text-xs font-medium">绿色：空闲</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-3 h-3 bg-yellow-100 border border-yellow-300 rounded"></div>
+            <span className="text-xs font-medium">黄色：更新</span>
+          </div>
+        </div>
+        <div className="flex gap-4">
+          <div className="flex items-center">
+            <div className="w-3 h-3 bg-green-500 rounded-full mr-2"></div>
+            <span className="text-sm font-medium">在线 {infoData.filter(item => item.enable === 1).length}</span>
+          </div>
+          <div className="flex items-center">
+            <div className="w-3 h-3 bg-red-500 rounded-full mr-2"></div>
+            <span className="text-sm font-medium">离线 {infoData.filter(item => item.enable === 0).length}</span>
+          </div>
+        </div>
+        <div className="flex items-center">
+          <div className="text-sm text-gray-600">
+            当前<span className="font-semibold text-blue-600">{currentTotal}</span> 条 |
+            共 <span className="font-semibold text-blue-600">{totalCount}</span> 条记录
+          </div>
         </div>
       </div>
-
-      {loading ? (
-        <div className="text-center py-12">
-          <div className="text-gray-400 text-4xl mb-4">⏳</div>
-          <p className="text-gray-600">正在查询网关配置信息...</p>
-        </div>
-      ) : matrixData.length > 0 ? (
-        <>
-          <div className="flex gap-6 overflow-hidden">
-            {/* 二维矩阵表格 */}
-            <div className="flex-3 flex flex-col overflow-hidden">
-              <div className="flex gap-6 p-2 items-center justify-between text-sm">
-                <div className="flex gap-2">
-                  <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 bg-blue-100 border border-blue-300 rounded"></div>
-                    <span className="text-xs font-medium">蓝色：在用</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 bg-green-100 border border-green-300 rounded"></div>
-                    <span className="text-xs font-medium">绿色：空闲</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 bg-yellow-100 border border-yellow-300 rounded"></div>
-                    <span className="text-xs font-medium">黄色：更新</span>
-                  </div>
-                </div>
-                <div className="flex items-center">
-                  <div className="w-3 h-3 bg-green-500 rounded-full mr-2"></div>
-                  <span className="text-sm font-medium">在线 {infoData.filter(item => item.enable === 1).length}</span>
-                </div>
-                <div className="flex items-center">
-                  <div className="w-3 h-3 bg-red-500 rounded-full mr-2"></div>
-                  <span className="text-sm font-medium">离线 {infoData.filter(item => item.enable === 0).length}</span>
-                </div>
-                <div className="flex items-center">
-                  <div className="text-sm text-gray-600">
-                    当前<span className="font-semibold text-blue-600">{currentTotal}</span> 条 |
-                    共 <span className="font-semibold text-blue-600">{totalCount}</span> 条记录
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex border rounded-lg overflow-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow className="bg-gray-50">
-                      <TableHead className="text-xs text-gray-500 bg-gray-50 uppercase tracking-wider sticky top-0 left-0 z-50  border-r min-w-[110px] shadow-md">
-                        端口
-                      </TableHead>
-                      {macAddresses.map((macaddr, index) => (
-                        <TableHead
-                          key={index}
-                          className="text-xs text-gray-500 uppercase tracking-wider sticky top-0 z-30 bg-gray-50 text-center min-w-[110px] border-r"
-                        >
-                          {macaddr}
-                        </TableHead>
-                      ))}
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {matrixData.map((row, rowIndex) => (
-                      <TableRow key={rowIndex} className="border-b">
-                        <TableCell className="px-4 py-2 font-medium sticky left-0 z-40 border-r bg-white shadow-[2px_0_0_0_rgba(0,0,0,0.1)] min-w-[110px]">
-                          <div className="flex justify-between items-center">
-                            <span className="text-sm font-medium">{row.inner_ip || 'N/A'}</span>
-                          </div>
-                        </TableCell>
-                        {macAddresses.map((macaddr, colIndex) => {
-                          const configs = row.devices[macaddr] || []
-                          if (configs.length === 0) {
-                            return (
-                              <TableCell
-                                key={`${rowIndex}-${colIndex}`}
-                                className="px-2 py-3 text-center min-w-[110px] border-r"
-                              >
-                                <div className="text-gray-400 text-sm py-6">-</div>
-                              </TableCell>
-                            )
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>
+              端口
+            </TableHead>
+            {macAddresses.map((macaddr, index) => (
+              <TableHead key={index} className="border-r">
+                {macaddr}
+              </TableHead>
+            ))}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {matrixData.map((row, rowIndex) => (
+            <TableRow key={rowIndex}>
+              <TableCell className="border-r">{row.inner_ip}</TableCell>
+              {macAddresses.map((macaddr, colIndex) => {
+                const configs = row.devices[macaddr] || []
+                return (
+                  <TableCell key={`${rowIndex}-${colIndex}`} className="border-r">
+                    { configs.length === 0 ? (
+                      <div className="text-center">-</div>
+                    ) : (
+                      <div className="space-y-2">
+                        {configs.map((item, itemIndex) => {
+                          const statusConfig = {
+                            ischange: item.ischange === 0
+                              ? { bg: 'bg-green-100', border: 'border-green-200', text: 'text-green-800', label: '正常' }
+                              : { bg: 'bg-yellow-100', border: 'border-yellow-200', text: 'text-yellow-800', label: '更新' },
+                            isonline: item.isonline === 0
+                              ? { bg: 'bg-green-100', border: 'border-green-200', text: 'text-green-800', label: '空闲' }
+                              : { bg: 'bg-blue-100', border: 'border-blue-200', text: 'text-blue-800', label: '在用' },
                           }
 
                           return (
-                            <TableCell
-                              key={`${rowIndex}-${colIndex}`}
-                              // className="p-2 min-w-[110px] border-r text-center hover:bg-blue-50"
-                              className="px-2 py-3 text-center min-w-[110px] border-r"
-                            >
-                              <div className="space-y-2">
-                                {configs.map((item, itemIndex) => {
-                                  const statusConfig = {
-                                    ischange: item.ischange === 0
-                                      ? { bg: 'bg-green-100', border: 'border-green-200', text: 'text-green-800', label: '正常' }
-                                      : { bg: 'bg-yellow-100', border: 'border-yellow-200', text: 'text-yellow-800', label: '更新' },
-                                    isonline: item.isonline === 0
-                                      ? { bg: 'bg-green-100', border: 'border-green-200', text: 'text-green-800', label: '空闲' }
-                                      : { bg: 'bg-blue-100', border: 'border-blue-200', text: 'text-blue-800', label: '在用' },
-                                  }
-
-                                  return (
-                                    <div key={itemIndex} className="flex flex-col gap-1 transition-shadow">
-                                      <div className="flex justify-between items-center">
-                                        <span className="text-sm font-medium">{item.public || 'N/A'}</span>
-                                      </div>
-                                      <div className="flex justify-between items-center">
-                                        <span className="text-xs font-medium">{item.city || 'N/A'}</span>
-                                      </div>
-                                      <div className="flex justify-between items-center">
-                                        <span className={`px-2 py-0.5 rounded text-xs font-medium ${statusConfig.ischange.bg} ${statusConfig.ischange.text}`}>
-                                          {statusConfig.ischange.label}
-                                        </span>
-                                        <span className={`px-2 py-0.5 rounded text-xs font-medium ${statusConfig.isonline.bg} ${statusConfig.isonline.text}`}>
-                                          {statusConfig.isonline.label}
-                                        </span>
-                                      </div>
-                                    </div>
-                                  )
-                                })}
+                            <div key={itemIndex} className="flex flex-col gap-1 transition-shadow">
+                              <div className="flex justify-between items-center">
+                                <span className="text-sm font-medium">{item.public || 'N/A'}</span>
                               </div>
-                            </TableCell>
+                              <div className="flex justify-between items-center">
+                                <span className="text-xs font-medium">{item.city || 'N/A'}</span>
+                              </div>
+                              <div className="flex justify-between items-center">
+                                <span className={`px-2 py-0.5 rounded text-xs font-medium ${statusConfig.ischange.bg} ${statusConfig.ischange.text}`}>
+                                  {statusConfig.ischange.label}
+                                </span>
+                                <span className={`px-2 py-0.5 rounded text-xs font-medium ${statusConfig.isonline.bg} ${statusConfig.isonline.text}`}>
+                                  {statusConfig.isonline.label}
+                                </span>
+                              </div>
+                            </div>
                           )
                         })}
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            </div>
-          </div>
-        </>
-      ) : (
-        <div className="text-center py-12">
-          <div className="text-gray-400 text-4xl mb-4">📋</div>
-          <p className="text-gray-600">暂无网关配置数据</p>
-        </div>
-      )}
-    </div>
+                      </div>
+                    )}
+                  </TableCell>
+                )
+              })}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </Page>
   )
 }
 

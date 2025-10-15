@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Form, FormControl, FormField, FormItem, FormLabel } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
+import { Page } from '@/components/page'
 
 // 定义表单验证规则
 const filterSchema = z.object({
@@ -71,11 +72,6 @@ export default function Edge() {
   }
 
   const onSubmit = () => {
-    fetchData(page, size)
-  }
-
-  const onReset = () => {
-    form.reset()
     fetchData(page, size)
   }
 
@@ -186,143 +182,122 @@ export default function Edge() {
   )
 
   return (
-    <div className="flex bg-white flex-col shadow overflow-hidden p-6">
-
-      <div className="mb-6 p-4rounded-lg bg-white">
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <div className="flex  gap-4">
-              <FormField
-                control={form.control}
-                name="macaddr"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>MAC地址</FormLabel>
-                    <FormControl>
-                      <Input placeholder="输入MAC地址" {...field} />
-                    </FormControl>
-                  </FormItem>
-                )}
-              />
-              <FormField
-                name="public"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>公网IP</FormLabel>
-                    <FormControl>
-                      <Input placeholder="输入公网IP" {...field} />
-                    </FormControl>
-                  </FormItem>
-                )}
-              />
-              <FormField
-                name="city"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>城市</FormLabel>
-                    <FormControl>
-                      <Input placeholder="输入城市名称" {...field} />
-                    </FormControl>
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                name="isp"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>运营商</FormLabel>
-                    <FormControl>
-                      <Input placeholder="输入运营商" {...field} />
-                    </FormControl>
-                  </FormItem>
-                )}
-              />
-              <Button type="submit" className="mt-5 py-2 bg-blue-600 hover:bg-blue-700">
-                查询
-              </Button>
-              <Button type="button" variant="outline" className="mt-5 py-2" onClick={onReset}>
-                重置
-              </Button>
-            </div>
-          </form>
-        </Form>
-      </div>
-
-      {data.length === 0 ? (
-        <div className="text-center w-full py-12">
-          <div className="text-gray-400 text-4xl mb-4">📋</div>
-          <p className="text-gray-600">暂无节点数据</p>
-        </div>
-      ) : (
-        <>
-          <div className="flex gap-6 overflow-hidden">
-            <div className="flex-3 w-full flex overflow-y-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow className="bg-gray-50">
-                    <TableHead className="px-4 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">MAC地址</TableHead>
-                    <TableHead className="px-4 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">城市</TableHead>
-                    <TableHead className="px-4 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">公网IP</TableHead>
-                    <TableHead className="px-4 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">运营商</TableHead>
-                    <TableHead className="px-4 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">多IP节点</TableHead>
-                    <TableHead className="px-4 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">独享IP</TableHead>
-                    <TableHead className="px-4 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">设备类型</TableHead>
-                    <TableHead className="px-4 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">在线时长</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {data.map((item, index) => (
-                    <TableRow key={item.id} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-                      <TableCell className="px-4 py-3 text-sm font-mono text-blue-600">{item.macaddr}</TableCell>
-                      <TableCell className="px-4 py-3 text-sm text-gray-700">{item.city}</TableCell>
-                      <TableCell className="px-4 py-3 text-sm font-mono text-green-600">{item.public}</TableCell>
-                      <TableCell className="px-4 py-3 text-sm text-gray-700">
-                        <span className={cn(
-                          'px-2 py-1 rounded-full text-xs',
-                          'bg-gray-100 text-gray-800',
-                          {
-                            移动: 'bg-blue-100 text-blue-800',
-                            电信: 'bg-purple-100 text-purple-800',
-                            联通: 'bg-red-100 text-red-800',
-                          }[item.isp],
-                        )}>
-                          {item.isp}
-                        </span>
-                      </TableCell>
-                      <TableCell className="px-4 py-3 text-sm">
-                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getMultiIPColor(item.single)}`}>
-                          {formatMultiIP(item.single)}
-                        </span>
-                      </TableCell>
-                      <TableCell className="px-4 py-3 text-sm">
-                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getExclusiveIPColor(item.sole)}`}>
-                          {formatExclusiveIP(item.sole)}
-                        </span>
-                      </TableCell>
-                      <TableCell className="px-4 py-3 text-sm">
-                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getArchColor(item.arch)}`}>
-                          {formatArchType(item.arch)}
-                        </span>
-                      </TableCell>
-                      <TableCell className="px-4 py-3 text-sm text-gray-700">{formatOnlineTime(item.online)}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          </div>
-
-          {/* 分页 */}
-          <Pagination
-            page={page}
-            size={size}
-            total={total}
-            onPageChange={handlePageChange}
-            onSizeChange={handleSizeChange}
+    <Page className="gap-3">
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="flex gap-4">
+          <FormField
+            control={form.control}
+            name="macaddr"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>MAC地址</FormLabel>
+                <FormControl>
+                  <Input placeholder="输入MAC地址" {...field} />
+                </FormControl>
+              </FormItem>
+            )}
           />
-        </>
-      )}
-    </div>
+          <FormField
+            name="public"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>公网IP</FormLabel>
+                <FormControl>
+                  <Input placeholder="输入公网IP" {...field} />
+                </FormControl>
+              </FormItem>
+            )}
+          />
+          <FormField
+            name="city"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>城市</FormLabel>
+                <FormControl>
+                  <Input placeholder="输入城市名称" {...field} />
+                </FormControl>
+              </FormItem>
+            )}
+          />
+          <FormField
+            name="isp"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>运营商</FormLabel>
+                <FormControl>
+                  <Input placeholder="输入运营商" {...field} />
+                </FormControl>
+              </FormItem>
+            )}
+          />
+          <Button type="submit" className="mt-5 py-2 bg-blue-600 hover:bg-blue-700">
+            查询
+          </Button>
+          <Button type="button" variant="outline" className="mt-5 py-2" onClick={() => form.reset()}>
+            重置
+          </Button>
+        </form>
+      </Form>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>MAC地址</TableHead>
+            <TableHead>城市</TableHead>
+            <TableHead>公网IP</TableHead>
+            <TableHead>运营商</TableHead>
+            <TableHead>多IP节点</TableHead>
+            <TableHead>独享IP</TableHead>
+            <TableHead>设备类型</TableHead>
+            <TableHead>在线时长</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {data.map((item, index) => (
+            <TableRow key={item.id} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
+              <TableCell className="px-4 py-3 text-sm font-mono text-blue-600">{item.macaddr}</TableCell>
+              <TableCell className="px-4 py-3 text-sm text-gray-700">{item.city}</TableCell>
+              <TableCell className="px-4 py-3 text-sm font-mono text-green-600">{item.public}</TableCell>
+              <TableCell className="px-4 py-3 text-sm text-gray-700">
+                <span className={cn(
+                  'px-2 py-1 rounded-full text-xs',
+                  'bg-gray-100 text-gray-800',
+                  {
+                    移动: 'bg-blue-100 text-blue-800',
+                    电信: 'bg-purple-100 text-purple-800',
+                    联通: 'bg-red-100 text-red-800',
+                  }[item.isp],
+                )}>
+                  {item.isp}
+                </span>
+              </TableCell>
+              <TableCell className="px-4 py-3 text-sm">
+                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getMultiIPColor(item.single)}`}>
+                  {formatMultiIP(item.single)}
+                </span>
+              </TableCell>
+              <TableCell className="px-4 py-3 text-sm">
+                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getExclusiveIPColor(item.sole)}`}>
+                  {formatExclusiveIP(item.sole)}
+                </span>
+              </TableCell>
+              <TableCell className="px-4 py-3 text-sm">
+                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getArchColor(item.arch)}`}>
+                  {formatArchType(item.arch)}
+                </span>
+              </TableCell>
+              <TableCell className="px-4 py-3 text-sm text-gray-700">{formatOnlineTime(item.online)}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+      {/* 分页 */}
+      <Pagination
+        page={page}
+        size={size}
+        total={total}
+        onPageChange={handlePageChange}
+        onSizeChange={handleSizeChange}
+      />
+    </Page>
   )
 }

@@ -8,7 +8,8 @@ import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { getGatewayInfo, type GatewayInfo } from '@/actions/stats'
-import { Copy, Check } from 'lucide-react'
+import { CopyIcon, CheckIcon } from 'lucide-react'
+import { Page } from '@/components/page'
 
 const filterSchema = z.object({
   status: z.string(),
@@ -67,9 +68,9 @@ const SmartCopyButton = ({
       disabled={disabled}
     >
       {isCopied ? (
-        <Check className="w-3 h-3 text-green-600" />
+        <CheckIcon className="w-3 h-3 text-green-600" />
       ) : (
-        <Copy className="w-3 h-3 text-gray-500" />
+        <CopyIcon className="w-3 h-3 text-gray-500" />
       )}
       {isBatch && <span>{isCopied ? '已复制' : '复制全部'}</span>}
     </button>
@@ -161,9 +162,9 @@ export default function Gatewayinfo() {
   }
 
   return (
-    <div className="flex flex-col w-full bg-white p-6 overflow-hidden">
-      <div className="flex gap-6">
-        <div className="flex flex-3  justify-between ">
+    <Page>
+      <div className="gap-6 flex">
+        <div className="flex flex-3 justify-between ">
           <span className="text-lg pt-2 font-semibold mb-4">网关基本信息</span>
           <Form {...form}>
             <form className="flex items-center gap-4">
@@ -196,37 +197,34 @@ export default function Gatewayinfo() {
         <div className="flex flex-1"></div>
       </div>
 
-      <div className="flex gap-6 overflow-hidden">
-        <div className="flex-3 w-full flex">
+      <div className="flex-auto overflow-hidden gap-6 flex">
+        <div className="flex-3">
           <Table>
             <TableHeader>
-              <TableRow className="bg-gray-50">
-                <TableHead className="px-4 py-2 text-left">
+              <TableRow>
+                <TableHead>
                   <div className="flex items-center">
                     <span>MAC地址</span>
                     <SmartCopyButton data={filteredData} mode="batch" />
                   </div>
                 </TableHead>
-                <TableHead className="px-4 py-2 text-left">内网IP</TableHead>
-                <TableHead className="px-4 py-2 text-left">配置版本</TableHead>
-                <TableHead className="px-4 py-2 text-left">状态</TableHead>
+                <TableHead>内网IP</TableHead>
+                <TableHead>配置版本</TableHead>
+                <TableHead>状态</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredData.map((item, index) => (
-                <TableRow
-                  key={index}
-                  className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}
-                >
-                  <TableCell className="px-4 py-2">
+                <TableRow key={index}>
+                  <TableCell>
                     <div className="flex items-center gap-2">
                       {item.macaddr}
                       <SmartCopyButton data={item.macaddr} />
                     </div>
                   </TableCell>
-                  <TableCell className="px-4 py-2">{item.inner_ip}</TableCell>
-                  <TableCell className="px-4 py-2">{item.setid}</TableCell>
-                  <TableCell className="px-4 py-2">
+                  <TableCell>{item.inner_ip}</TableCell>
+                  <TableCell>{item.setid}</TableCell>
+                  <TableCell>
                     <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusClass(item.enable)}`}>
                       {getStatusText(item.enable)}
                     </span>
@@ -236,8 +234,7 @@ export default function Gatewayinfo() {
             </TableBody>
           </Table>
         </div>
-
-        <div className="flex flex-1 flex-col gap-4 mb-6">
+        <div className="flex-1 flex-col gap-4 mb-6 flex">
           <div className="bg-blue-50 p-4 rounded-lg">
             <div className="text-2xl font-bold text-blue-600">{data.length}</div>
             <div className="text-sm text-blue-800">网关总数</div>
@@ -256,6 +253,6 @@ export default function Gatewayinfo() {
           </div>
         </div>
       </div>
-    </div>
+    </Page>
   )
 }

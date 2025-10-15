@@ -120,6 +120,7 @@ export default function Gatewayinfo() {
       setLoading(true)
       setError('')
       const result = await getGatewayInfo()
+      console.log(result.data)
 
       setData(result.data)
       setFilteredData(result.data) // 初始化时设置filteredData
@@ -198,7 +199,7 @@ export default function Gatewayinfo() {
       </div>
 
       <div className="flex-auto overflow-hidden gap-6 flex">
-        <div className="flex-3">
+        <div className="flex-3 flex flex-col">
           <Table>
             <TableHeader>
               <TableRow>

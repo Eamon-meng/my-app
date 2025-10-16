@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '@/components/ui/table'
+import { DataTable } from '@/components/data-table'
 import { Form, FormField } from '@/components/ui/form'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { z } from 'zod'
@@ -134,16 +134,6 @@ export default function Gatewayinfo() {
     }
   }
 
-  const getStatusText = (enable: number) => {
-    return enable === 1 ? '启用' : '禁用'
-  }
-
-  const getStatusClass = (enable: number) => {
-    return enable === 1
-      ? 'bg-green-100 text-green-800'
-      : 'bg-red-100 text-red-800'
-  }
-
   if (loading) {
     return (
       <div className="bg-white w-full shadow p-6 overflow-hidden">
@@ -200,40 +190,41 @@ export default function Gatewayinfo() {
 
       <div className="flex-auto overflow-hidden gap-6 flex">
         <div className="flex-3 flex flex-col">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>
-                  <div className="flex items-center">
-                    <span>MAC地址</span>
-                    <SmartCopyButton data={filteredData} mode="batch" />
+          <DataTable
+            data={filteredData}
+            columns={[
+              {
+                label: 'MAC地址',
+                render: val => (
+                  <div className="flex items-center gap-2">
+                    {String(val.macaddr)}
+                    <SmartCopyButton data={String(val.macaddr)} />
                   </div>
-                </TableHead>
-                <TableHead>内网IP</TableHead>
-                <TableHead>配置版本</TableHead>
-                <TableHead>状态</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredData.map((item, index) => (
-                <TableRow key={index}>
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      {item.macaddr}
-                      <SmartCopyButton data={item.macaddr} />
-                    </div>
-                  </TableCell>
-                  <TableCell>{item.inner_ip}</TableCell>
-                  <TableCell>{item.setid}</TableCell>
-                  <TableCell>
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusClass(item.enable)}`}>
-                      {getStatusText(item.enable)}
+                ),
+              },
+              {
+                label: '内网IP',
+                props: 'inner_ip',
+              },
+              {
+                label: '配置版本',
+                props: 'setid',
+              },
+              {
+                label: '状态',
+                render: (val) => {
+                  const enable = val.enable as number
+                  return (
+                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${enable === 1
+                      ? 'bg-green-100 text-green-800'
+                      : 'bg-red-100 text-red-800'}`}>
+                      {enable === 1 ? '启用' : '禁用'}
                     </span>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+                  )
+                },
+              },
+            ]}
+          />
         </div>
         <div className="flex-1 flex-col gap-4 mb-6 flex">
           <div className="bg-blue-50 p-4 rounded-lg">

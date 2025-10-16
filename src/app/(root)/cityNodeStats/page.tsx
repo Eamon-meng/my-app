@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '@/components/ui/table'
 import { getCityNodeCount, type CityNode } from '@/actions/stats'
 import { Page } from '@/components/page'
+import { DataTable } from '@/components/data-table'
 
 export default function CityNodeStats() {
   const [data, setData] = useState<CityNode[]>([])
@@ -47,28 +48,31 @@ export default function CityNodeStats() {
         </span>
       </div>
 
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>城市</TableHead>
-            <TableHead>节点数量</TableHead>
-            <TableHead>Hash</TableHead>
-            <TableHead>标签</TableHead>
-            <TableHead>轮换顺位</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {data.map((item, index) => (
-            <TableRow key={index}>
-              <TableCell>{item.city}</TableCell>
-              <TableCell>{item.count}</TableCell>
-              <TableCell>{item.hash}</TableCell>
-              <TableCell>{item.label}</TableCell>
-              <TableCell>{item.offset}</TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+      <DataTable
+        data={data}
+        columns={[
+          {
+            label: '城市',
+            props: 'city',
+          },
+          {
+            label: '节点数量',
+            props: 'count',
+          },
+          {
+            label: 'Hash',
+            props: 'hash',
+          },
+          {
+            label: '标签',
+            props: 'label',
+          },
+          {
+            label: '轮换顺位',
+            props: 'offset',
+          },
+        ]}
+      />
     </Page>
   )
 }

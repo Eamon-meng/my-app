@@ -12,6 +12,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel } from '@/components/
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 import { Page } from '@/components/page'
+import { DataTable } from '@/components/data-table'
 
 // 定义表单验证规则
 const filterSchema = z.object({
@@ -53,14 +54,12 @@ export default function Edge() {
       if (!result.success) {
         throw new Error(result.error)
       }
-
       const data = result.data
       console.log(data)
       setData(data.items)
       setTotal(data.total)
       setPage(data.page)
       setSize(data.size)
-
       setError(null)
     }
     catch (error) {
@@ -86,75 +85,6 @@ export default function Edge() {
     setPage(1)
     setSize(size)
     fetchData(1, size)
-  }
-
-  // 多IP节点格式化
-  const formatMultiIP = (value: number | boolean): string => {
-    if (typeof value === 'number') {
-      switch (value) {
-        case 1: return '是'
-        case 0: return '否'
-        case -1: return '未知'
-        default: return `未知 (${value})`
-      }
-    }
-    return value ? '是' : '否'
-  }
-
-  // 独享IP节点格式化
-  const formatExclusiveIP = (value: number | boolean): string => {
-    if (typeof value === 'number') {
-      return value === 1 ? '是' : '否'
-    }
-    return value ? '是' : '否'
-  }
-
-  // 多IP节点颜色
-  const getMultiIPColor = (value: number | boolean): string => {
-    if (typeof value === 'number') {
-      switch (value) {
-        case 1: return 'bg-red-100 text-red-800'
-        case 0: return 'bg-green-100 text-green-800'
-        case -1: return 'bg-gray-100 text-gray-800'
-        default: return 'bg-gray-100 text-gray-800'
-      }
-    }
-    return value ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'
-  }
-
-  // 独享IP节点颜色
-  const getExclusiveIPColor = (value: number | boolean): string => {
-    if (typeof value === 'number') {
-      return value === 1 ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
-    }
-    return value ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
-  }
-
-  const formatArchType = (arch: number): string => {
-    switch (arch) {
-      case 0: return '一代'
-      case 1: return '二代'
-      case 2: return 'AMD64'
-      case 3: return 'x86'
-      default: return `未知 (${arch})`
-    }
-  }
-
-  const getArchColor = (arch: number): string => {
-    switch (arch) {
-      case 0: return 'bg-blue-100 text-blue-800'
-      case 1: return 'bg-green-100 text-green-800'
-      case 2: return 'bg-purple-100 text-purple-800'
-      case 3: return 'bg-orange-100 text-orange-800'
-      default: return 'bg-gray-100 text-gray-800'
-    }
-  }
-
-  const formatOnlineTime = (seconds: number): string => {
-    if (seconds < 60) return `${seconds}秒`
-    if (seconds < 3600) return `${Math.floor(seconds / 60)}分钟`
-    if (seconds < 86400) return `${Math.floor(seconds / 3600)}小时`
-    return `${Math.floor(seconds / 86400)}天`
   }
 
   useEffect(() => {
@@ -238,58 +168,89 @@ export default function Edge() {
           </Button>
         </form>
       </Form>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>MAC地址</TableHead>
-            <TableHead>城市</TableHead>
-            <TableHead>公网IP</TableHead>
-            <TableHead>运营商</TableHead>
-            <TableHead>多IP节点</TableHead>
-            <TableHead>独享IP</TableHead>
-            <TableHead>设备类型</TableHead>
-            <TableHead>在线时长</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {data.map((item, index) => (
-            <TableRow key={item.id} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-              <TableCell className="px-4 py-3 text-sm font-mono text-blue-600">{item.macaddr}</TableCell>
-              <TableCell className="px-4 py-3 text-sm text-gray-700">{item.city}</TableCell>
-              <TableCell className="px-4 py-3 text-sm font-mono text-green-600">{item.public}</TableCell>
-              <TableCell className="px-4 py-3 text-sm text-gray-700">
-                <span className={cn(
-                  'px-2 py-1 rounded-full text-xs',
-                  'bg-gray-100 text-gray-800',
-                  {
-                    移动: 'bg-blue-100 text-blue-800',
+      <DataTable
+        data={data}
+        columns={[
+          {
+            label: 'MAC地址',
+            props: 'macaddr',
+          },
+          {
+            label: '城市',
+            props: 'city',
+          },
+          {
+            label: '公网IP',
+            props: 'public',
+          },
+          {
+            label: '运营商',
+            render: (val) => {
+              const isp = val.isp as string
+              return (
+                <span className={cn('px-2 py-1 rounded-full text-xs', 'bg-gray-100 text-gray-800',
+                  { 移动: 'bg-blue-100 text-blue-800',
                     电信: 'bg-purple-100 text-purple-800',
                     联通: 'bg-red-100 text-red-800',
-                  }[item.isp],
-                )}>
-                  {item.isp}
+                  }[isp])}>
+                  {isp}
                 </span>
-              </TableCell>
-              <TableCell className="px-4 py-3 text-sm">
-                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getMultiIPColor(item.single)}`}>
-                  {formatMultiIP(item.single)}
+              )
+            },
+          },
+          {
+            label: '多IP节点',
+            render: (val) => {
+              const single = val.single as number
+              return (
+                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                  single === 1 ? 'bg-red-100 text-red-800' : single === 0 ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}`}>
+                  {single === 1 ? '是' : single === 0 ? '否' : '未知'}
                 </span>
-              </TableCell>
-              <TableCell className="px-4 py-3 text-sm">
-                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getExclusiveIPColor(item.sole)}`}>
-                  {formatExclusiveIP(item.sole)}
+              )
+            },
+          },
+          {
+            label: '独享IP',
+            render: (val) => {
+              const sole = val.sole as number
+              return (
+                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                  sole === 1 ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}`}>
+                  {sole === 1 ? '是' : '否'}
                 </span>
-              </TableCell>
-              <TableCell className="px-4 py-3 text-sm">
-                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getArchColor(item.arch)}`}>
-                  {formatArchType(item.arch)}
+              )
+            },
+          },
+          {
+            label: '设备类型',
+            render: (val) => {
+              const arch = val.arch as number
+              return (
+                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                  arch === 0 ? 'bg-blue-100 text-blue-800'
+                    : arch === 1 ? 'bg-green-100 text-green-800'
+                      : arch === 2 ? 'bg-purple-100 text-purple-800'
+                        : arch === 3 ? 'bg-orange-100 text-orange-800'
+                          : 'bg-gray-100 text-gray-800'}`}>
+                  {arch === 0 ? '一代' : arch === 1 ? '二代' : arch === 2 ? 'AMD64' : arch === 3 ? 'x86' : `未知 (${arch})`}
                 </span>
-              </TableCell>
-              <TableCell className="px-4 py-3 text-sm text-gray-700">{formatOnlineTime(item.online)}</TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+              )
+            },
+          },
+          {
+            label: '在线时长',
+            render: (val) => {
+              const seconds = val.online as number
+              return seconds < 60 ? `${seconds}秒`
+                : seconds < 3600 ? `${Math.floor(seconds / 60)}分钟`
+                  : seconds < 86400 ? `${Math.floor(seconds / 3600)}小时`
+                    : `${Math.floor(seconds / 86400)}天`
+            },
+          },
+        ]}
+      />
+
       {/* 分页 */}
       <Pagination
         page={page}

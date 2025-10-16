@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 import { SearchIcon } from 'lucide-react'
 import { Page } from '@/components/page'
+import { DataTable } from '@/components/data-table'
 
 function GatewayConfigContent() {
   const [data, setData] = useState<GatewayConfig[]>([])
@@ -144,24 +145,6 @@ function GatewayConfigContent() {
     fetchData(filters, 1)
   }
 
-  const getStatusBadge = (value: number, trueText: string = '是', falseText: string = '否') => {
-    // 0是正常1是更新，正常（绿）+ 更新（红）
-    return (
-      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${value === 0 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
-        {value === 0 ? trueText : falseText}
-      </span>
-    )
-  }
-
-  const getOnlineStatus = (isonline: number) => {
-    // 0是空闲1是在用，在用（红）+ 空闲（绿）
-    return (
-      <div className="flex items-center">
-        <div className={`${isonline === 0 ? 'bg-green-500' : 'bg-red-500'}`} />
-        {getStatusBadge(isonline, '空闲', '在用')}
-      </div>
-    )
-  }
   // 当前选中的mac
   const [selectedMac, setSelectedMac] = useState<string>('')
   const handleMacClick = useCallback(async (macaddr: string) => {
@@ -295,36 +278,60 @@ function GatewayConfigContent() {
             </Button>
           </form>
         </Form>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>端口</TableHead>
-              <TableHead>线路</TableHead>
-              <TableHead>城市</TableHead>
-              <TableHead>节点MAC</TableHead>
-              <TableHead>节点IP</TableHead>
-              <TableHead>配置更新</TableHead>
-              <TableHead>在用状态</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {data.map((item, index) => (
-              <TableRow key={index}>
-                <TableCell>{item.inner_ip}</TableCell>
-                <TableCell>{item.user}</TableCell>
-                <TableCell>{item.city}</TableCell>
-                <TableCell>{item.edge}</TableCell>
-                <TableCell>{item.public}</TableCell>
-                <TableCell>
-                  {getStatusBadge(item.ischange, '正常', '更新')}
-                </TableCell>
-                <TableCell>
-                  {getOnlineStatus(item.isonline)}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        <DataTable
+          data={data}
+          columns={[
+            {
+              label: '端口',
+              props: 'inner_ip',
+            },
+            {
+              label: '线路',
+              props: 'user',
+            },
+            {
+              label: '城市',
+              props: 'city',
+            },
+            {
+              label: '节点MAC',
+              props: 'edge',
+            },
+            {
+              label: '节点IP',
+              props: 'public',
+            },
+            {
+              label: '配置更新',
+              render: (val) => {
+                const ischange = val.ischange as number
+                return (
+                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                    ischange === 0 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                  }`}>
+                    {ischange === 0 ? '正常' : '更新'}
+                  </span>
+                )
+              },
+            },
+            {
+              label: '在用状态',
+              render: (val) => {
+                const isonline = val.isonline as number
+                return (
+                  <div className="flex items-center gap-1.5">
+                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                      isonline === 0 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                    }`}>
+                      {isonline === 0 ? '空闲' : '在用'}
+                    </span>
+                  </div>
+                )
+              },
+            },
+          ]}
+        />
+
         {/* 分页组件 */}
         <Pagination
           total={total}

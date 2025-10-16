@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react'
 import { Pagination } from '@/components/ui/pagination'
-import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '@/components/ui/table'
 import { getEdgeNodes, type Edge } from '@/actions/stats'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'

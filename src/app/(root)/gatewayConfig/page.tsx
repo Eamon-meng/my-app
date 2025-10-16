@@ -1,6 +1,5 @@
 'use client'
 import { useEffect, useState, Suspense, useCallback } from 'react'
-import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '@/components/ui/table'
 import { getGatewayInfo, getGatewayConfig, type GatewayConfig, type GatewayInfo } from '@/actions/stats'
 import { Pagination } from '@/components/ui/pagination'
 import { toast } from 'sonner'

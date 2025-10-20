@@ -261,36 +261,34 @@ export default function Settings() {
           />
         </div>
 
-        <div className="border rounded-lg">
-          <DataTable
-            data={newData}
-            columns={[
-              {
-                label: '账号',
-                props: 'account',
+        <DataTable
+          data={newData}
+          columns={[
+            {
+              label: '账号',
+              props: 'account',
+            },
+            {
+              label: '创建时间',
+              props: 'createdAt',
+            },
+            {
+              label: '操作',
+              render: (val) => {
+                return (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-5 border-0 hover:bg-transparent"
+                    onClick={() => handleDeleteUser(Number(val.id))}
+                  >
+                    <Trash2Icon className="h-4 w-4" />
+                  </Button>
+                )
               },
-              {
-                label: '创建时间',
-                props: 'createdAt',
-              },
-              {
-                label: '操作',
-                render: (val) => {
-                  return (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="h-5 border-0 hover:bg-transparent"
-                      onClick={() => handleDeleteUser(Number(val.id))}
-                    >
-                      <Trash2Icon className="h-4 w-4" />
-                    </Button>
-                  )
-                },
-              },
-            ]}
-          />
-        </div>
+            },
+          ]}
+        />
       </div>
       <Toaster richColors />
     </Page>

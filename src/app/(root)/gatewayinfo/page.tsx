@@ -120,7 +120,6 @@ export default function Gatewayinfo() {
       setLoading(true)
       setError('')
       const result = await getGatewayInfo()
-      console.log(result.data)
 
       setData(result.data)
       setFilteredData(result.data) // 初始化时设置filteredData

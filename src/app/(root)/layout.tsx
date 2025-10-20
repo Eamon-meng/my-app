@@ -5,6 +5,7 @@ import { useRouter, usePathname } from 'next/navigation'
 import { logout } from '@/actions/auth'
 import { LogOutIcon } from 'lucide-react'
 import Link from 'next/link'
+import { cn } from '@/lib/utils'
 
 export default function DashboardLayout({
   children,
@@ -62,7 +63,7 @@ export default function DashboardLayout({
       {/* 主要内容区域 */}
       <div className="flex-auto overflow-hidden flex">
         {/* 侧边栏 */}
-        <nav className="flex-none basis-64 p-4 space-y-2 border-r flex flex-col">
+        <nav className="flex-none basis-64 p-3 space-y-2 border-r flex flex-col">
           <NavbarItem href="/gatewayinfo" active={isActive('/gatewayinfo')}>网关信息</NavbarItem>
           <NavbarItem href="/gatewayConfig" active={isActive('/gatewayConfig')}>网关配置</NavbarItem>
           <NavbarItem href="/gatewayMonitor" active={isActive('/gatewayMonitor')}>网关查询</NavbarItem>
@@ -89,11 +90,13 @@ function NavbarItem(props: {
   return (
     <Link
       href={props.href}
-      className={`block px-3 py-2 rounded-md text-sm font-medium transition-colors text-center items-center justify-center ${
+      className={cn(
+        'transition-colors duration-150 ease-in-out',
+        'p-2 rounded-md text-sm flex items-center',
         props.active
-          ? 'border-blue-500 text-blue-600'
-          : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-200'
-      }`}
+          ? 'text-primary bg-primary/10'
+          : 'hover:bg-muted',
+      )}
     >
       {props.children}
     </Link>

@@ -39,7 +39,6 @@ export default function AllocationStatus({ detailed = false }: { detailed?: bool
     ...item,
     overage: Math.max(0, Number(item.assigned) - Number(item.count)),
   }))
-  console.log(newData, 'newData')
 
   const fetchData = useCallback(async () => {
     try {
@@ -116,7 +115,6 @@ export default function AllocationStatus({ detailed = false }: { detailed?: bool
           {
             label: '城市',
             props: 'city',
-            sortable: true,
           },
           {
             label: '可用IP量',

@@ -2,6 +2,7 @@
 
 import { Page, Res } from '@/lib/api'
 import drizzle, { and, change, cityhash, count, desc, edge, eq, gateway, is, sql, token } from '@/lib/drizzle'
+import { cache } from 'react'
 
 export type AllocationStatus = {
   city: string
@@ -105,13 +106,13 @@ export type GatewayConfig = {
 }
 
 // 网关配置
-export async function getGatewayConfig(page?: number, filters?: {
+export const getGatewayConfig = cache(async (page?: number, filters?: {
   mac?: string
   public?: string
   city?: string
   user?: string
   inner_ip?: string
-}): Promise<Res<Page<GatewayConfig>>> {
+}): Promise<Res<Page<GatewayConfig>>> => {
   try {
     if (!page && !filters?.mac) {
       throw new Error('页码和MAC地址不能同时为空')
@@ -171,7 +172,7 @@ export async function getGatewayConfig(page?: number, filters?: {
       error: '查询网关配置失败',
     }
   }
-}
+})
 
 export type CityNode = {
   city: string

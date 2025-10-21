@@ -70,7 +70,7 @@ export default function DashboardLayout({
       {/* 主要内容区域 */}
       <div className="flex-auto overflow-hidden flex">
         {/* 侧边栏 */}
-        <nav className="flex-none basis-64 p-3 space-y-2 border-r flex flex-col">
+        <nav className="flex-none basis-64 border-r flex flex-col p-3 gap-2">
           <NavbarItem href="/gatewayinfo" active={isActive('/gatewayinfo')}><DoorClosedIcon size={20} />网关信息</NavbarItem>
           <NavbarItem href="/gatewayConfig" active={isActive('/gatewayConfig')}><DoorClosedLockedIcon size={20} />网关配置</NavbarItem>
           <NavbarItem href="/gatewayMonitor" active={isActive('/gatewayMonitor')}><DoorOpenIcon size={20} />配置总览</NavbarItem>
@@ -99,7 +99,7 @@ function NavbarItem(props: {
       href={props.href}
       className={cn(
         'transition-colors duration-150 ease-in-out',
-        'p-2 gap-2 rounded-md text-sm flex items-center',
+        'h-10 rounded-md text-sm flex items-center p-2 gap-2',
         props.active
           ? 'text-primary bg-primary/10'
           : 'hover:bg-muted',

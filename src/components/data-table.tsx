@@ -18,6 +18,7 @@ type Column = {
 export function DataTable<T extends Data>(props: {
   data: T[]
   columns: Column[]
+  pinFirst?: boolean
 }) {
   const table = useReactTable({
     getCoreRowModel: getCoreRowModel(),
@@ -41,12 +42,13 @@ export function DataTable<T extends Data>(props: {
           <TableRow key={group.id}>
 
             {/* 表头 */}
-            {group.headers.map(header => (
+            {group.headers.map((header, index) => (
               <TableHead
                 key={header.id}
                 className={cn(
                   header.column.columnDef.enableSorting && 'hover:bg-gray-200 transition-colors duration-150 ease-in-out cursor-pointer',
                   header.column.getIsSorted() && 'text-primary',
+                  props.pinFirst && index === 0 && 'sticky left-0 bg-gray-50 border-r',
                 )}
                 onClick={header.column.getToggleSortingHandler()}>
                 <div className="flex flex-row items-center justify-between">
@@ -74,8 +76,12 @@ export function DataTable<T extends Data>(props: {
           <TableRow key={row.id}>
 
             {/* 表格 */}
-            {row.getVisibleCells().map(cell => (
-              <TableCell key={cell.id}>
+            {row.getVisibleCells().map((cell, index) => (
+              <TableCell
+                key={cell.id}
+                className={cn(
+                  props.pinFirst && index === 0 && 'sticky left-0 bg-white border-r',
+                )}>
                 {flexRender(cell.column.columnDef.cell, cell.getContext())}
               </TableCell>
             ))}

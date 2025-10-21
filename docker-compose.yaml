@@ -1,3 +1,5 @@
+name: jihu-monitor
+
 services:
 
   mariadb: 

@@ -3,8 +3,9 @@ import { createClient, type RedisClientType } from 'redis'
 
 const globalForRedis = globalThis as { redis?: RedisClientType }
 
+const { REDIS_HOST, REDIS_PORT } = process.env
 if (!globalForRedis.redis) {
-  globalForRedis.redis = createClient({ url: process.env.REDIS_URL })
+  globalForRedis.redis = createClient({ url: `redis://${REDIS_HOST}:${REDIS_PORT}` })
 }
 
 const redis = globalForRedis.redis

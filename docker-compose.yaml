@@ -8,13 +8,13 @@ services:
       MYSQL_ROOT_PASSWORD: root
       MYSQL_DATABASE: app
     ports:
-      - "23306:3306"
+      - "${DATABASE_PORT}:3306"
     volumes:
       - .volumes/mysql:/var/lib/mysql
 
   redis:
     image: redis:7
     ports:
-      - "26379:6379"
+      - "${REDIS_PORT}:6379"
     volumes:
       - .volumes/redis:/data

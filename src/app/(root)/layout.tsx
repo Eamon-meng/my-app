@@ -6,6 +6,13 @@ import { logout } from '@/actions/auth'
 import { LogOutIcon } from 'lucide-react'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
+import { DoorClosedIcon } from 'lucide-react'
+import { DoorClosedLockedIcon } from 'lucide-react'
+import { DoorOpenIcon } from 'lucide-react'
+import { MapPinnedIcon } from 'lucide-react'
+import { ContainerIcon } from 'lucide-react'
+import { GitForkIcon } from 'lucide-react'
+import { SettingsIcon } from 'lucide-react'
 
 export default function DashboardLayout({
   children,
@@ -64,13 +71,13 @@ export default function DashboardLayout({
       <div className="flex-auto overflow-hidden flex">
         {/* 侧边栏 */}
         <nav className="flex-none basis-64 p-3 space-y-2 border-r flex flex-col">
-          <NavbarItem href="/gatewayinfo" active={isActive('/gatewayinfo')}>网关信息</NavbarItem>
-          <NavbarItem href="/gatewayConfig" active={isActive('/gatewayConfig')}>网关配置</NavbarItem>
-          <NavbarItem href="/gatewayMonitor" active={isActive('/gatewayMonitor')}>网关查询</NavbarItem>
-          <NavbarItem href="/cityNodeStats" active={isActive('/cityNodeStats')}>城市信息</NavbarItem>
-          <NavbarItem href="/allocationStatus" active={isActive('/allocationStatus')}>分配状态</NavbarItem>
-          <NavbarItem href="/edge" active={isActive('/edge')}>节点信息</NavbarItem>
-          <NavbarItem href="/settings" active={isActive('/settings')}>设置</NavbarItem>
+          <NavbarItem href="/gatewayinfo" active={isActive('/gatewayinfo')}><DoorClosedIcon size={20} />网关信息</NavbarItem>
+          <NavbarItem href="/gatewayConfig" active={isActive('/gatewayConfig')}><DoorClosedLockedIcon size={20} />网关配置</NavbarItem>
+          <NavbarItem href="/gatewayMonitor" active={isActive('/gatewayMonitor')}><DoorOpenIcon size={20} />配置总览</NavbarItem>
+          <NavbarItem href="/cityNodeStats" active={isActive('/cityNodeStats')}><MapPinnedIcon size={20} />城市信息</NavbarItem>
+          <NavbarItem href="/allocationStatus" active={isActive('/allocationStatus')}><ContainerIcon size={20} />分配状态</NavbarItem>
+          <NavbarItem href="/edge" active={isActive('/edge')}><GitForkIcon size={20} />节点信息</NavbarItem>
+          <NavbarItem href="/settings" active={isActive('/settings')}><SettingsIcon size={20} />设置</NavbarItem>
         </nav>
 
         {/* 内容区域 */}
@@ -92,7 +99,7 @@ function NavbarItem(props: {
       href={props.href}
       className={cn(
         'transition-colors duration-150 ease-in-out',
-        'p-2 rounded-md text-sm flex items-center',
+        'p-2 gap-2 rounded-md text-sm flex items-center',
         props.active
           ? 'text-primary bg-primary/10'
           : 'hover:bg-muted',

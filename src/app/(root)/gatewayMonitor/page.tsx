@@ -218,7 +218,6 @@ function GatewayConfigContent() {
       setGatewayPairs(gatewayPairsList)
       setCurrentTotal(matrix.length)
       setTotalCount(Object.values(macConfigMap).reduce((sum, configs) => sum + configs.length, 0))
-      console.log('矩阵构建完成：', { 表头列数: gatewayPairsList.length, 矩阵行数: matrix.length })
     }
     catch (error) {
       toast.error('构建矩阵数据失败')
@@ -383,12 +382,8 @@ function GatewayConfigContent() {
               </FormItem>
             )}
           />
-          <Button type="submit" className="ml-2 mt-6 px-4 py-2 bg-blue-600 hover:bg-blue-700">
-            查询
-          </Button>
-          <Button type="button" variant="outline" className="ml-2 mt-6 px-4 py-2" onClick={() => form.reset()}>
-            重置
-          </Button>
+          <Button type="submit" className="ml-2 mt-6 px-4 py-2 bg-blue-600 hover:bg-blue-700">查询</Button>
+          <Button type="button" variant="outline" className="ml-2 mt-6 px-4 py-2" onClick={() => form.reset()}>重置</Button>
         </form>
       </Form>
 

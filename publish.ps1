@@ -9,8 +9,8 @@ if ($confrim -ne "y") {
     exit 0
 }
 
-docker build -t 43.226.58.254:53000/lanhu/jh-monitor:latest .
-docker build -t 43.226.58.254:53000/lanhu/jh-monitor:$($args[0]) .
+docker build -t 43.226.58.254:53000/wmp/jh-monitor:latest .
+docker build -t 43.226.58.254:53000/wmp/jh-monitor:$($args[0]) .
 
-docker push 43.226.58.254:53000/lanhu/jh-monitor:latest
-docker push 43.226.58.254:53000/lanhu/jh-monitor:$($args[0])
+docker push 43.226.58.254:53000/wmp/jh-monitor:latest
+docker push 43.226.58.254:53000/wmp/jh-monitor:$($args[0])

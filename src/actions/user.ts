@@ -67,6 +67,7 @@ export async function createUser(params: {
     const hashedPassword = await hash(params.password, 10)
 
     // 创建用户
+    const now = new Date()
     const id = first(
       await drizzle
         .insert(users)
@@ -74,6 +75,8 @@ export async function createUser(params: {
           account: params.account,
           password: hashedPassword,
           name: params.name || params.account,
+          createdat: now,
+          updatedat: now,
         }).$returningId(),
       r => r.id,
     )

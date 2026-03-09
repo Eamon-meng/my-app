@@ -84,6 +84,11 @@ export default function Settings() {
         setIsCreateMode(false)
         fetchUsers()
       }
+      else {
+        toast.error('创建用户失败', {
+          description: data.error || '未知错误',
+        })
+      }
     }
     catch (error) {
       toast.error('创建用户失败', {
